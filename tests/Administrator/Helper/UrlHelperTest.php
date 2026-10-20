@@ -30,9 +30,7 @@ use PHPUnit\Framework\Attributes;
 #[Attributes\CoversClass(UrlHelper::class)]
 class UrlHelperTest extends UnitTestCase
 {
-    public function setUp(): void
-    {
-    }
+    public function setUp(): void {}
 
     public static function utf8hosts(): array
     {
@@ -42,12 +40,28 @@ class UrlHelperTest extends UnitTestCase
             ['SomeUpper.200.inValid', 'someupper.200.invalid'],
             ['úùû-ÚÙÛ.com', 'xn----6gabbced.com'],
 
+
         ];
+    }
+    public function testHostAlReadyPunycode(): void
+    {
+$host = 'xn----6gabbced.com';
+        $to         = UrlHelper::hostToPunycode($host);
+        $expectedTo =$host;
+        $this->assertEquals(
+            $to,
+            $expectedTo,
+            \sprintf(
+                'Sequences "%s" and "%s" do not match',
+                $expectedTo,
+                $to
+            )
+        );
     }
 
 
     #[Attributes\DataProvider('utf8hosts')]
-    public function testHostToPunycode($host, $expectedTo): void
+    public function testHostToPunycode(string $host, string $expectedTo): void
     {
         $to         = UrlHelper::hostToPunycode($host);
         $expectedTo = strtolower((string) $expectedTo);
@@ -63,7 +77,7 @@ class UrlHelperTest extends UnitTestCase
     }
 
     #[Attributes\DataProvider('utf8hosts')]
-    public function testPunycodetoUrl($expectedTo, $from): void
+    public function testPunycodetoUrl(string $expectedTo, string $from): void
     {
         $expectedTo = mb_strtolower((string) $expectedTo);
         $url        = "https://$from/Bla-Bla-Bla/$from";

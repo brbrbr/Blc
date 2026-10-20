@@ -56,7 +56,7 @@ cat >  /var/www/downloads.brokenlinkchecker.dev/$base.xml << EOM
                 <section>-</section>
 
 		<targetplatform name="joomla" version="5.(2|3)"/>
-                <php_minimum>8.2</php_minimum>
+                <php_minimum>8.3</php_minimum>
  		<supported_databases mysql="8.0.13" mariadb="10.2.1"/>
         </update>
 </updates>

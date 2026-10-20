@@ -47,20 +47,20 @@ class ShortCodeAttsTraitTest extends UnitTestCase
             ["'one two'", ['one two']], //8
 
 
-            ["one-x=1{$utf8_nbsp}two", ['one-x' => '1', 'two']],
+            ["one-x=1{$utf8_nbsp}two", ['one-x'   => '1', 'two']],
             ["one-x='1{$utf8_nbsp}two'", ['one-x' => '1 two']],
-            ['one-x=1', ['one-x' => '1']], //1
-            ['one_x=2', ['one_x' => '2']],
+            ['one-x=1', ['one-x'                  => '1']], //1
+            ['one_x=2', ['one_x'                  => '2']],
             ['"one"="2"', ['"one"="2"']],
-            ['one="1" two="2" three', ['one' => '1', 'two' => '2', 'three']], //2 9
-            ['one= "1" two= \'2\' three', ['one' => '1', 'two' => '2', 'three']], //2 3 9
-            ['one="\'1\'" two=\'"2"\' three', ['one' => "'1'", 'two' => '"2"', 'three']],
-            ['one=1 two=2 three four', ['one' => '1', 'two' => '2', 'three', 'four']], //5 9
-            ["one='1' two='2' three", ['one' => '1', 'two' => '2', 'three']],
-            ["one='1' two=\"2\" three", ['one' => '1', 'two' => '2', 'three']],
+            ['one="1" two="2" three', ['one'              => '1', 'two' => '2', 'three']], //2 9
+            ['one= "1" two= \'2\' three', ['one'          => '1', 'two' => '2', 'three']], //2 3 9
+            ['one="\'1\'" two=\'"2"\' three', ['one'      => "'1'", 'two' => '"2"', 'three']],
+            ['one=1 two=2 three four', ['one'             => '1', 'two' => '2', 'three', 'four']], //5 9
+            ["one='1' two='2' three", ['one'              => '1', 'two' => '2', 'three']],
+            ["one='1' two=\"2\" three", ['one'            => '1', 'two' => '2', 'three']],
             ["one='1\" two='2' three", ["one='1\"", 'two' => '2', 'three']],
-            ["one='<p 1'", ['one' => '']],
-            ["", ['param' => '']],
+            ["one='<p 1'", ['one'                         => '']],
+            ["", ['param'                                 => '']],
 
         ];
     }

@@ -24,10 +24,17 @@ use Blc\Component\Blc\Administrator\Helper\BlcHelper;
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface as HTTPCODES;
 use Blc\Component\Blc\Administrator\Parser;
 use Blc\Plugin\System\Blc\CliCommand;
+use Joomla\Application\ApplicationEvents;
+use Joomla\Application\Event\ApplicationEvent;
 use Joomla\CMS\Authentication\Authentication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
-use Joomla\CMS\Event as CMSEvent;
+use Joomla\CMS\Event\Extension\AfterUninstallEvent;
+use Joomla\CMS\Event\Model\AfterChangeStateEvent;
+use Joomla\CMS\Event\Model\AfterSaveEvent;
+use Joomla\CMS\Event\Model\AfterDeleteEvent;
+use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Event\Installer\BeforePackageDownloadEvent;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Event\User\LoginEvent;
 use Joomla\CMS\Factory;
@@ -78,12 +85,8 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
 
     public function __construct(array $config = [])
     {
-        if (version_compare(JVERSION, '5.3', '>=')) {
-            parent::__construct($config);
-        } else {
-            $dispatcher =  Factory::getApplication()->getDispatcher(); //@phpstan-ignore method.deprecatedInterface
-            parent::__construct($dispatcher, $config);
-        }
+
+        parent::__construct($config);
         $this->componentConfig = ComponentHelper::getParams('com_blc');
     }
 
@@ -100,7 +103,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         }
 
         $events = [
-            \Joomla\Application\ApplicationEvents::BEFORE_EXECUTE => 'registerCommands',
+            ApplicationEvents::BEFORE_EXECUTE => 'registerCommands',
             //using the ajax compoent for this
             //could be done in an onAfterRoute but then that code is executed
             //every time a page is loaded.
@@ -132,24 +135,24 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
     }
 
 
-    /**
+  /**
 
-     * @param   Model\PrepareFormEvent|Form  $context  The onContentPrepareForm event or the Form object.
-     * @param   mixed                        $data     The form data, required when $context is a {@see Form} instance.
+     * @param   Model\PrepareFormEvent  $context  The onContentPrepareForm event or the Form object.
      *
      * @return boolean  True if the form was successfully enhanced or the context was not relevant.
      *
      * @since  24.44.7004
      * @throws \Exception
      */
-    public function onContentPrepareForm($context, $data = null): bool
+    public function onContentPrepareForm($context): bool
     {
 
-        if ($context instanceof Model\PrepareFormEvent) { //J5
+   
             $data = $context->getData();
-        } elseif ($context instanceof Event\EventInterface) { //J4 && J5
-            [, $data] = array_values($context->getArguments());
-        }
+       
+        //ther is also Form but then we use $data so no need to get the context
+
+
         //ther is also Form but then we use $data so no need to get the context
 
         if (\is_array($data)) {
@@ -171,20 +174,17 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
     }
     /**
 
-     * @param CMSEvent\Extension\AfterUninstallEvent|Event\Event $event
+     * @param AfterUninstallEvent $event
      * @since 24.44.6508
 
      */
 
-    public function onExtensionAfterUninstall(Event\Event $event)
+    public function onExtensionAfterUninstall(AfterUninstallEvent $event)
     {
 
-        if ($event instanceof CMSEvent\Extension\AfterUninstallEvent) {
-            $installer = $event->getInstaller();
-        } else {
-            $arguments         = array_values($event->getArguments());
-            $installer         = $arguments[0] ?? false;
-        }
+
+        $installer = $event->getInstaller();
+
         if (!$installer) {
             return;
         }
@@ -200,7 +200,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         $this->quickPurgeSynch($element);
     }
 
-    private function quickPurgeSynch($plugin)
+    private function quickPurgeSynch(string $plugin)
     {
         $db    = $this->getDatabase();
         $query = $db->getQuery(true);
@@ -233,22 +233,17 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
      * this event is trigger when ever a item changes it's state from the list views
      * currenly it's implemented only half in Joomla
      * but it seems to fire fine in Joomla 5 However everything is firing a ContentChangeState  not fe PluginChangeState
-     * @param CMSEvent\Model\AfterChangeStateEvent|Event\Event $event
+     * @param AfterChangeStateEvent $event
      * @since 24.44.6508
      * does not fire for extensions in Joomla!4
      */
-    public function onContentChangeState(Event\Event $event)
+    public function onContentChangeState(AfterChangeStateEvent $event)
     {
         //ignore the value (what changed) and let's the plugins figure it out.
-        if ($event instanceof CMSEvent\Model\AfterChangeStateEvent) {
-            $context = $event->getContext();
-            $pks     = $event->getPks();
-        } else {
-            $arguments   = array_values($event->getArguments());
-            //['context', 'subject', 'value']
-            $context         = $arguments[0] ?? '';
-            $pks             = $arguments[1] ?? '';
-        }
+
+        $context = $event->getContext();
+        $pks     = $event->getPks();
+
 
         $parts = explode('.', $context);
 
@@ -413,16 +408,12 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         $event->setArgument('result', $result);
     }
 
-    public function onInstallerBeforePackageDownload(Event\Event $event): bool
+    public function onInstallerBeforePackageDownload(BeforePackageDownloadEvent $event): bool
     {
-        if ($event instanceof CMSEvent\Installer\BeforePackageDownloadEvent) {
-            $url     = $event->getUrl();
-            $headers = $event->getHeaders();
-        } else {
-            $arguments   = array_values($event->getArguments());
-            $url         = &$arguments[0] ?? '';
-            $headers     = &$arguments[1] ?? [];
-        }
+
+        $url     = $event->getUrl();
+        $headers = $event->getHeaders();
+
 
         if (parse_url((string) $url, PHP_URL_HOST) == 'downloads.brokenlinkchecker.dev') {
             $key = $this->params->get('blckey', '');
@@ -443,10 +434,9 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
             $url                  = $uri->toString();
             $headers['X-BLC-KEY'] =  $key;
 
-            if ($event instanceof CMSEvent\Installer\BeforePackageDownloadEvent) {
-                $event->updateUrl($url);
-                $event->updateHeaders($headers);
-            }
+
+            $event->updateUrl($url);
+            $event->updateHeaders($headers);
         }
 
         return true;
@@ -478,7 +468,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         }
     }
 
-    public function onBlcCheckerRequest(BLCEvent\BlcEvent $event): void
+    public function onBlcCheckerRequest(BLCEvent\BlcCheckerRequestEvent $event): void
     {
         $checker = $event->getItem();
         //checked during installation. However a user might change to a php version
@@ -514,20 +504,16 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         }
     }
 
-    public function onExtensionAfterSave(Event\Event $event): void
+    public function onExtensionAfterSave(AfterSaveEvent $event): void
     {
 
         self::importBlcPlugins(); //no need to load the plugins everytime
 
 
-        if ($event instanceof CMSEvent\Model\AfterSaveEvent) {
-            $context   = $event->getContext();
-            $table     = $event->getItem();
-        } else {
-            $arguments = array_values($event->getArguments());
-            $context   = $arguments[0] ?? '';
-            $table     = $arguments[1] ?? null;
-        }
+
+        $context   = $event->getContext();
+        $table     = $event->getItem();
+
 
         $arguments =
             [
@@ -540,17 +526,13 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         $this->getDispatcher()->dispatch('onBlcExtensionAfterSave', $event);  //@phpstan-ignore method.deprecated
     }
 
-    public function onContentAfterDelete(Event\Event $event): void
+    public function onContentAfterDelete(AfterDeleteEvent $event): void
     {
         self::importBlcPlugins(); //no need to load the plugins everytime
-        if ($event instanceof CMSEvent\Model\AfterDeleteEvent) {
-            $context   = $event->getContext();
-            $table     = $event->getItem();
-        } else {
-            $arguments = array_values($event->getArguments());
-            $context   = $arguments[0] ?? '';
-            $table     = $arguments[1] ?? null;
-        }
+
+        $context   = $event->getContext();
+        $table     = $event->getItem();
+
         if (isset($table->id)) {
             $arguments =
                 [
@@ -563,18 +545,14 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         }
     }
 
-    public function onContentAfterSave(Event\Event $event): void
+    public function onContentAfterSave(AfterSaveEvent $event): void
     {
 
 
-        if ($event instanceof CMSEvent\Model\AfterSaveEvent) {
-            $context   = $event->getContext();
-            $table     = $event->getItem();
-        } else {
-            $arguments = array_values($event->getArguments());
-            $context   = $arguments[0] ?? '';
-            $table     = $arguments[1] ?? null;
-        }
+
+        $context   = $event->getContext();
+        $table     = $event->getItem();
+
 
         if (isset($table->id)) {
             $arguments =
@@ -589,7 +567,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
             $this->getDispatcher()->dispatch('onBlcContainerChanged', $event);  //@phpstan-ignore method.deprecated
         }
     }
-    public function registerCommands($event): void
+    public function registerCommands(ApplicationEvent $event): void
     {
         $app  = $event->getApplication();
         $this->loadLanguage('com_blc', JPATH_ADMINISTRATOR);
@@ -672,7 +650,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
     {
         // phpcs:disable
         //can't reuse the style from the module since the var's are not defined here
-        ?>
+?>
         <style>
             p {
                 padding: 5px;
@@ -729,12 +707,10 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         </style>
 
 <?php
-                // phpcs:enable
+        // phpcs:enable
     }
 
-    /**
-     * AjaxEvent|Event\Event $event
-     */
+
 
     public function onAjaxBlcCheck(): void
     {
@@ -876,15 +852,9 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         return $event;
     }
 
-    public function onAjaxBlcUpdate($event)
+    public function onAjaxBlcUpdate(AjaxEvent $event)
     {
-        //only joommla 5
-        if (! $event instanceof CMSEvent\Plugin\AjaxEvent) {
-            $app           = $this->getApplication();
-            $app->logout();
-            http_response_code(406);
-            return;
-        }
+
 
 
 
@@ -943,17 +913,15 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
     }
 
 
-    public function onAjaxBlcReport($event): string|array
+    public function onAjaxBlcReport(AjaxEvent $event): string|array
     {
 
         self::importBlcPlugins(); //no need to load the plugins everytime
 
         $this->getModel(); //boot the component to load the html servce BLC
-        if ($event instanceof CMSEvent\Plugin\AjaxEvent) {
-            $app = $event->getApplication();
-        } else {
-            $app           = $this->getApplication();
-        }
+
+        $app = $event->getApplication();
+
         $input         = $app->getInput();
         $suppliedToken =  $input->getString('token', '');
         $this->checkMayCron($suppliedToken, true);
@@ -968,11 +936,9 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
             default => '',
         };
 
-        if ($event instanceof CMSEvent\Plugin\AjaxEvent) {
-            $event->updateEventResult($result);
-        } else {
-            $event->setArgument('result', $result);
-        }
+
+        $event->updateEventResult($result);
+
         return $result;
     }
     private function printInstances(int $linkID)

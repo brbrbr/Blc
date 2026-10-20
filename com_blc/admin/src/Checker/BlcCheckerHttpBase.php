@@ -62,10 +62,43 @@ class BlcCheckerHttpBase extends BlcModule
     protected $verboseLog                        = false;
     protected $dynamicSecFetch                   = true;
     protected $checkerName                       = 'Main Checker';
+
     /**
-     * Here for save keeping. This array as patters to find dommain sellers like dan.com and sedo
-     * @var array
+     * IP ranges a link check must never be allowed to reach.
+     *
+     *
+     * @var string[]
      */
+    const BLOCKED_IP_RANGES = array(
+        // IPv4.
+        '0.0.0.0/8',        // "This network".
+        '10.0.0.0/8',       // Private.
+        '100.64.0.0/10',    // Carrier-grade NAT.
+        '127.0.0.0/8',      // Loopback.
+        '169.254.0.0/16',   // Link-local, includes the cloud metadata endpoints.
+        '172.16.0.0/12',    // Private.
+        '192.0.0.0/24',     // IETF protocol assignments.
+        '192.0.2.0/24',     // TEST-NET-1.
+        '192.88.99.0/24',   // 6to4 relay anycast.
+        '192.168.0.0/16',   // Private.
+        '198.18.0.0/15',    // Benchmarking.
+        '198.51.100.0/24',  // TEST-NET-2.
+        '203.0.113.0/24',   // TEST-NET-3.
+        '224.0.0.0/4',      // Multicast.
+        '240.0.0.0/4',      // Reserved, includes the 255.255.255.255 broadcast address.
+
+        // IPv6.
+        '::/128',           // Unspecified.
+        '::1/128',          // Loopback.
+        '::ffff:0:0/96',    // IPv4-mapped.
+        '64:ff9b::/96',     // IPv4/IPv6 translation.
+        '100::/64',         // Discard-only.
+        '2001:db8::/32',    // Documentation.
+        'fc00::/7',         // Unique local.
+        'fe80::/10',        // Link-local.
+        'ff00::/8',         // Multicast.
+    );
+
 
 
     protected function init(): void
@@ -79,7 +112,7 @@ class BlcCheckerHttpBase extends BlcModule
             Folder::create($this->cacheDir);
         }
         $this->referer = BlcHelper::root(); #uri:root is buggy on CLI
-        $this->token   = $this->__set('token', $this->referer);
+        $this->__set('token', $this->referer);
         $this->isCli   = $app->isClient('cli');
         $this->HSTSJar = $this->cacheDir . '/' . $this->token . '.hsts';
     }
@@ -112,12 +145,10 @@ class BlcCheckerHttpBase extends BlcModule
 
         $this->validSsl = $this->componentConfig->get('valid_ssl', $this->validSsl);
 
-        if ($this->isOpenBasedir()) {
-            $this->useFollowRedirects = false;
-        } else {
-            $this->useFollowRedirects = (bool)$this->componentConfig->get('follow', $this->useFollowRedirects);
-            $this->maxRedirs          = (int)$this->componentConfig->get('maxredirs', $this->maxRedirs);
-        }
+
+        $this->useFollowRedirects = (bool)$this->componentConfig->get('follow', $this->useFollowRedirects);
+        $this->maxRedirs          = (int)$this->componentConfig->get('maxredirs', $this->maxRedirs);
+
 
         $this->dynamicSecFetch = (bool)$this->componentConfig->get('dynamicSecFetch', $this->dynamicSecFetch);
 
@@ -213,8 +244,7 @@ class BlcCheckerHttpBase extends BlcModule
         } else {
             $languageAcceptString = $languageString;
         }
-        $this->acceptLanguage = trim((string) $languageAcceptString, ' -');
-        ;
+        $this->acceptLanguage = trim((string) $languageAcceptString, ' -');;
     }
 
     protected function getSignature(): array
@@ -415,6 +445,14 @@ class BlcCheckerHttpBase extends BlcModule
             default        => $name
         };
         if ($name == 'cookieJar') {
+
+            @trigger_error(
+                "Using 'cookieJarPath' is deprecated since BLC __DELOY_VERSION__ and will be removed. Use 'cookieJarPath' instead.",
+                E_USER_DEPRECATED
+            );
+            return $this->getCookieJarPath();
+        }
+        if ($name == 'cookieJarPath') {
             return $this->getCookieJarPath();
         }
 
@@ -471,11 +509,11 @@ class BlcCheckerHttpBase extends BlcModule
                 $this->addCookie($value);
 
                 break;
-                /**
-                 * this is a bit of a legacy mess
-                 * headers is used to replace all headers
-                 * addheaders is used to add one or more headers
-                 */
+            /**
+             * this is a bit of a legacy mess
+             * headers is used to replace all headers
+             * addheaders is used to add one or more headers
+             */
             case 'headers':
                 $this->addHeaders($value, true);
                 break;
@@ -574,9 +612,12 @@ class BlcCheckerHttpBase extends BlcModule
         }
     }
 
+    /**
+     * @param int $http_code
+     */
 
     //used elswhere todo make static
-    public function isErrorCode($http_code)
+    public function isErrorCode(int $http_code)
     {
         if ($http_code == HTTPCODES::BLC_TIMEOUT_HTTP_CODE) {
             return HTTPCODES::BLC_BROKEN_TIMEOUT;
@@ -588,18 +629,87 @@ class BlcCheckerHttpBase extends BlcModule
     }
 
     /**
+     * @since 26.54.8538
+     * Determine whether an IP address falls inside a CIDR range.
+     *
+     * Compares the packed representations so that both address families are
+     * handled without the caller having to know which one it is looking at.
+     *
+     * @param string $ip   IP address in presentation format.
+     * @param string $cidr Range in CIDR notation.
+     * @return bool
+     */
+    protected function ip_in_cidr($ip, $cidr)
+    {
+        if (false === strpos($cidr, '/')) {
+            return false;
+        }
+
+        list($subnet, $prefix) = explode('/', $cidr, 2);
+
+        $packed_ip     = @inet_pton($ip);
+        $packed_subnet = @inet_pton($subnet);
+
+        // Differing lengths mean the two belong to different address families.
+        if (false === $packed_ip || false === $packed_subnet || strlen($packed_ip) !== strlen($packed_subnet)) {
+            return false;
+        }
+
+        $prefix = (int) $prefix;
+        if ($prefix < 0 || $prefix > strlen($packed_ip) * 8) {
+            return false;
+        }
+
+        $whole_bytes    = intdiv($prefix, 8);
+        $remaining_bits = $prefix % 8;
+
+        if ($whole_bytes > 0 && 0 !== strncmp($packed_ip, $packed_subnet, $whole_bytes)) {
+            return false;
+        }
+
+        if (0 === $remaining_bits) {
+            return true;
+        }
+
+        $mask = chr((0xFF << (8 - $remaining_bits)) & 0xFF);
+
+        return ($packed_ip[$whole_bytes] & $mask) === ($packed_subnet[$whole_bytes] & $mask);
+    }
+
+    /**
+     * @since 26.54.8538
+     * Determine whether an IP address is one the plugin must not connect to.
+     *
+     * @param string $ip IP address in presentation format.
+     * @return bool
+     */
+    protected function is_blocked_ip($ip)
+    {
+        // Anything that will not parse as an address is not something we can vouch for.
+        if (! filter_var($ip, FILTER_VALIDATE_IP)) {
+            return true;
+        }
+
+        foreach (self::BLOCKED_IP_RANGES as $range) {
+            if ($this->ip_in_cidr($ip, $range)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      *
      * @since 24.44.6964
      *
-     * @param LinkTable if something odd is detected the http_code is set accordingly
+     * @param LinkTable $linkItem if something odd is detected the http_code is set accordingly
      *
-     * @return bool wether or not it is a valid http(s) link and continue checking
+     * @return bool whether or not it is a valid http(s) link and continue checking
      */
     protected function validateUrl(LinkTable &$linkItem): bool
     {
         $url = $linkItem->toCheck;
-
-
 
         $scheme = parse_url((string) $linkItem->toCheck, PHP_URL_SCHEME);
         //for internal URL the scheme might be empty (for example when called from BlcParseController)
@@ -613,10 +723,9 @@ class BlcCheckerHttpBase extends BlcModule
         if ($scheme == '') {
             return true;
         }
+
         //parse_url does not throw exceptions
         $host              = parse_url((string) $url, PHP_URL_HOST);
-        $this->hostChecked = $host;
-        $this->__set('token', $host);
 
         //this should never happen. Better save then sorry
         if (! $host) {
@@ -630,26 +739,81 @@ class BlcCheckerHttpBase extends BlcModule
             return false;
         }
 
+        $this->hostChecked = $host;
+        $this->__set('token', $host);
+        /* if the host is a ip number we don't need to check the dns. The http request will fail if the ip is not reachable. */
         if (filter_var($host, FILTER_VALIDATE_IP)) {
             return true;
         }
-        //php dns_get_record will resolve a non-existing host as a subdomain of the servers domainname
-        //with an ip pointing to the localhost
-        //therefor the .
-        $host .= '.';
-        @$ipv4Records = dns_get_record($host, DNS_A); //returns array or false
-        if ($ipv4Records && \count($ipv4Records)) {
+
+        $ipRecords = $this->resolveHost($host);
+        if ($ipRecords && \count($ipRecords)) {
+            if ($linkItem->isInternal()) {
+                return true;
+            }
+
+            foreach ($ipRecords as $ip) {
+                if ($this->is_blocked_ip($ip)) {
+                    $linkItem->http_code = HTTPCODES::BLC_BLOCKED_IP_CODE;
+                    $linkItem->broken    = HTTPCODES::BLC_BROKEN_TRUE;
+                    $linkItem->log[]     = Text::sprintf('COM_BLC_MESSAGE_LINK_STATUS_BLC_BLOCKED_IP_CODE', $host);
+                    return false;
+                }
+            }
+
             return true;
         }
-        @$ipv6Records = dns_get_record($host, DNS_AAAA);  //returns array or false
-        if ($ipv6Records && \count($ipv6Records)) {
-            return true;
-        }
+
+
         $linkItem->http_code = HTTPCODES::BLC_DNS_HTTP_CODE;
         $linkItem->broken    = HTTPCODES::BLC_BROKEN_TRUE;
         $linkItem->log[]     = Text::sprintf('COM_BLC_MESSAGE_LINK_STATUS_BLC_DNS_HTTP_CODE', $host);
         return false;
     }
+
+    /**
+     * Resolve a host name to every address it currently answers with.
+     *
+     * Both address families are looked up. wp_http_validate_url() consults only
+     * gethostbyname(), which is IPv4-only, so a host answering with an innocuous
+     * A record and a loopback AAAA record would otherwise pass validation and
+     * then be reached over IPv6.
+     *
+     * @param string $host Host name, or an IP address literal.
+     * @return string[] Addresses in presentation format, empty when the host does not resolve.
+     */
+    protected function resolveHost($host)
+    {
+
+        //php dns_get_record will resolve a non-existing host as a subdomain of the servers domainname
+        //with an ip pointing to the localhost
+        //therefor the .
+        $host .= '.';
+        $addresses = array();
+
+        $records = dns_get_record($host, DNS_A | DNS_AAAA);
+        if (is_array($records)) {
+            foreach ($records as $record) {
+                if (! empty($record['ip'])) {
+                    $addresses[] = $record['ip'];
+                } elseif (! empty($record['ipv6'])) {
+                    $addresses[] = $record['ipv6'];
+                }
+            }
+        }
+
+        // dns_get_record() is neither available nor useful on every host, so fall
+        // back to the same lookup core performs.
+        if (empty($addresses)) {
+            $resolved = gethostbyname($host);
+            if (! empty($resolved) && $resolved !== $host) {
+                $addresses[] = $resolved;
+            }
+        }
+
+        return $addresses;
+    }
+
 
     public function canCheckLink(LinkTable $linkItem): int
     {
@@ -664,35 +828,27 @@ class BlcCheckerHttpBase extends BlcModule
         return \in_array($scheme, ['', 'http', 'https']) ? HTTPCODES::BLC_CHECK_TRUE : HTTPCODES::BLC_CHECK_FALSE;
     }
     /**
-     * @param LinkTable
+     * @param LinkTable $linkItem
      * @since 24.44.6964
      *
      * basicly a dummy, usefull for testing
      */
     public function checkLink(LinkTable &$linkItem): void
     {
-        if (!$this->validateUrl($linkItem)) {
-            return;
-        }
-
+    
         $linkItem->http_code = HTTPCODES::BLC_WRONG_CLASS_HTTP_CODE;
         $linkItem->broken    = HTTPCODES::BLC_BROKEN_FALSE;
         $linkItem->log[]     = Text::sprintf('COM_BLC_MESSAGE_LINK_STATUS_BLC_WRONG_CLASS_HTTP_CODE');
     }
+    /**
+     * @param string $url
+     * @return bool
+     */
     protected function isSSL($url)
     {
         return 'https' === strtolower(parse_url((string) $url, PHP_URL_SCHEME) ?? '');
     }
-    /**
-     * Checks if open_basedir is enabled
-     *
-     * @return bool
-     */
-    protected function isOpenBasedir()
-    {
-        $open_basedir = \ini_get('open_basedir');
-        return $open_basedir && (strtolower($open_basedir) != 'none');
-    }
+
 
     /**
      *

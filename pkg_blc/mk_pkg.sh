@@ -1,5 +1,5 @@
 cur=`pwd`
-relbase="25.44"
+relbase="26.54"
 
 rel="${1:-`php maxrev.php`}"
 
@@ -60,8 +60,8 @@ cat >  /var/www/downloads.brokenlinkchecker.dev/$base.xml << EOM
                 <maintainerurl>https://brambring.nl</maintainerurl>
                 <section>-</section>
                 <changelogurl>https://downloads.brokenlinkchecker.dev/changelog-pkg_blc.xml</changelogurl>
-		<targetplatform name="joomla" version="(5.(0|1|2|3|4)|4.(4))|6\.(0|1)|7\.0"/>
-                <php_minimum>8.2</php_minimum>
+		<targetplatform name="joomla" version="(5.(0|1|2|3|4))|(6\.(0|1|2))|(7\.0)"/>
+                <php_minimum>8.3</php_minimum>
  		<supported_databases mysql="8.0.13" mariadb="10.2.1"/>
         </update>
 </updates>

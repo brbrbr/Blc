@@ -25,9 +25,18 @@ use Blc\Component\Blc\Administrator\Table\LinkTable;
 
 interface BlcExtractInterface
 {
-    public function getTitle($data): string;
-    public function getViewLink($data): string;
-    public function getEditLink($data): string;
+    /**
+     * @param \stdClass $instance
+     */
+    public function getTitle($instance): string;
+    /**
+     * @param \stdClass $instance
+     */
+    public function getViewLink($instance): string;
+    /**
+     * @param \stdClass $instance
+     */
+    public function getEditLink($instance): string;
 
     public function onBlcExtract(BlcExtractEvent $event): void;
     public function onBlcContainerChanged(BlcEvent $event): void;

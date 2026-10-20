@@ -43,7 +43,39 @@ class BlcCheckerHttpBaseTest extends UnitTestCase
         $this->isSingeTon($checker);
     }
 
-    public function testcheckLink()
+
+
+    public function testCheckvalidateUrl()
+    {
+        $checker  = BlcCheckerHttpBase::getInstance();
+
+
+
+        $protectedMethod = (
+            function ($linkItem) {
+                /** @phpstan-ignore method.notFound **/
+                return $this->validateUrl($linkItem);
+            }
+        );
+
+        $url      = 'https://localhost.projecten.dev/';
+        $linkItem = $this->loadLinkItem($url);
+        $protectedMethod->call($checker, $linkItem);
+
+        $this->assertSame($linkItem->http_code, HTTPCODES::BLC_BLOCKED_IP_CODE);
+
+        $url      = 'https://localhost6.projecten.dev/';
+        $linkItem = $this->loadLinkItem($url);
+        $protectedMethod->call($checker, $linkItem);
+        $this->assertSame($linkItem->http_code, HTTPCODES::BLC_BLOCKED_IP_CODE);
+
+          $url      = 'https://dev.projecten.dev/';
+        $linkItem = $this->loadLinkItem($url);
+        $protectedMethod->call($checker, $linkItem);
+        $this->assertSame($linkItem->http_code,0);
+    }
+
+    public function testCheckLink()
     {
         $checker  = BlcCheckerHttpBase::getInstance();
 
@@ -54,7 +86,23 @@ class BlcCheckerHttpBaseTest extends UnitTestCase
         $this->assertSame($linkItem->http_code, HTTPCODES::BLC_WRONG_CLASS_HTTP_CODE);
     }
 
+    public function testCheckLinkIsBlockedIP()
+    {
+        $checker  = BlcCheckerHttpBase::getInstance();
 
+        $ip      = '127.0.0.1';
+        $protectedMethod = (
+            function ($ip) {
+                /** @phpstan-ignore method.notFound **/
+                return $this->is_blocked_ip($ip);
+            }
+        );
+
+        $result = $protectedMethod->call($checker, $ip);
+
+
+        $this->assertTrue($result);
+    }
 
 
     public function testCookies()
@@ -75,33 +123,33 @@ class BlcCheckerHttpBaseTest extends UnitTestCase
         $config->set('cookies', 1);
         $checker->setConfig($config);
         $this->assertEmpty($checker->cookies);
-        $this->assertNotEmpty($checker->cookieJar);
+        $this->assertNotEmpty($checker->cookieJarPath);
 
         $config->set('cookies', '1');
         $checker->setConfig($config);
         $this->assertEmpty($checker->cookies);
-        $this->assertNotEmpty($checker->cookieJar);
+        $this->assertNotEmpty($checker->cookieJarPath);
 
 
         $config->set('cookies', true);
         $checker->setConfig($config);
         $this->assertEmpty($checker->cookies);
-        $this->assertNotEmpty($checker->cookieJar);
+        $this->assertNotEmpty($checker->cookieJarPath);
 
         $config->set('cookies', false);
         $checker->setConfig($config);
         $this->assertEmpty($checker->cookies);
-        $this->assertFalse($checker->cookieJar);
+        $this->assertFalse($checker->cookieJarPath);
 
         $config->set('cookies', '0');
         $checker->setConfig($config);
         $this->assertEmpty($checker->cookies);
-        $this->assertFalse($checker->cookieJar);
+        $this->assertFalse($checker->cookieJarPath);
 
         $config->set('cookies', $cookieString);
         $checker->setConfig($config);
         $this->assertNotEmpty($checker->cookies);
-        $this->assertNotEmpty($checker->cookieJar);
+        $this->assertNotEmpty($checker->cookieJarPath);
 
         $checker->clearCookies();
         $this->assertEmpty($checker->cookies);
@@ -115,14 +163,14 @@ class BlcCheckerHttpBaseTest extends UnitTestCase
         $config->set('cookies', false);
         $checker->addCookie([$cookieString]);
         $this->assertNotEmpty($checker->cookies);
-        $this->assertNotEmpty($checker->cookieJar);
+        $this->assertNotEmpty($checker->cookieJarPath);
 
         $checker->clearCookies();
         $this->assertEmpty($checker->cookies);
         $config->set('cookies', false);
         $checker->addCookie((object)[$cookieString]);
         $this->assertNotEmpty($checker->cookies);
-        $this->assertNotEmpty($checker->cookieJar);
+        $this->assertNotEmpty($checker->cookieJarPath);
     }
 
     public function testCookiesSetCookie()

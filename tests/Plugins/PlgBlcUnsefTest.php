@@ -264,6 +264,7 @@ class PlgBlcUnsefTest extends UnitTestCase
     public function testResolveOldStyle()
     {
         $plugin   = $this->bootPlugin();
+
         $model    = $this->getModel('com_content', 'Article');
         $testItem = $this->getTestItem($model);
 
@@ -278,17 +279,21 @@ class PlgBlcUnsefTest extends UnitTestCase
         $linkItem = $this->loadLinkItem($routedLink);
 
         $app = Factory::getContainer()->get(SiteApplication::class);
-
+        $plugin->params->set('resolveid', 1);
 
         $app->set('sef', 1);
-        $plugin->checkLink($linkItem);
-        parse_str(parse_url((string) $linkItem->internal_url, PHP_URL_QUERY), $queryArgs);
 
-        $this->assertEquals($queryArgs['id'] ?? 0, $testItem->id, "Link not unseffed: $routedLinkOrig / $routedLink /  $linkItem->internal_url");
-        $this->assertEquals($queryArgs['catid'] ?? 0, $testItem->catid, "Link not unseffed:$routedLink");
-        $this->assertEquals($queryArgs['option'] ?? '', 'com_content', "Link not unseffed:$routedLink");
-        $this->assertEquals($queryArgs['view'] ?? '', 'article', "Link not unseffed:$routedLink");
-        $this->assertEquals($queryArgs['format'] ?? '', 'raw', "Link not unseffed:$routedLink");
+        $plugin->checkLink($linkItem);
+
+
+        parse_str(parse_url((string) $linkItem->internal_url, PHP_URL_QUERY), $queryArgs);
+        $queryArgsString = json_encode($queryArgs, JSON_PRETTY_PRINT);
+
+        $this->assertEquals($queryArgs['id'] ?? 0, $testItem->id, "Link not unseffed: $routedLinkOrig / $routedLink /  $linkItem->internal_url - $queryArgsString");
+        $this->assertEquals($queryArgs['catid'] ?? 0, $testItem->catid, "Link not unseffed:$routedLink - $queryArgsString");
+        $this->assertEquals($queryArgs['option'] ?? '', 'com_content', "Link not unseffed:$routedLink - $queryArgsString");
+        $this->assertEquals($queryArgs['view'] ?? '', 'article', "Link not unseffed:$routedLink - $queryArgsString");
+        $this->assertEquals($queryArgs['format'] ?? '', 'raw', "Link not unseffed:$routedLink - $queryArgsString");
     }
 
     public function testResolveOldStyleSlash()
@@ -304,6 +309,7 @@ class PlgBlcUnsefTest extends UnitTestCase
 
         $routedLink = preg_replace("#{$testItem->alias}/?#", "{$testItem->id}-{$testItem->alias}/", $routedLinkOrig);
 
+        $plugin->params->set('resolveid', 1);
 
         $linkItem = $this->loadLinkItem($routedLink);
 

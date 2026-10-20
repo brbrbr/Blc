@@ -28,16 +28,30 @@ use Joomla\Event\DispatcherInterface;
 
 class BlcTable extends Table implements DatabaseAwareInterface
 {
-    // phpcs:disable PSR2.Classes.PropertyDeclaration
+    use DatabaseAwareTrait;
+
     /**
      * Indicates that columns fully support the NULL value in the database
      *
      * @var    boolean
      * @since  4.0.0
      */
-    use DatabaseAwareTrait;
 
     protected $_supportNullValue = false;
+
+
+    /**
+     * Indicates that columns fully support the NULL value in the database
+     *
+     * @param   string                $table       Name of the table to model.
+     * @param   mixed                 $key         Name of the primary key field in the table or array of field names that compose the primary key.
+     * @param   DatabaseInterface     $db          Object which implements the DatabaseInterface.
+     * @param   ?DispatcherInterface  $dispatcher  Event dispatcher for this table
+     *
+     * @var    boolean
+     * @since  4.0.0
+     */
+
     public function __construct($table, $key, DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         parent::__construct($table, $key, $db, $dispatcher);

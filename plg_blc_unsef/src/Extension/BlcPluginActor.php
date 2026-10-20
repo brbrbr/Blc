@@ -54,12 +54,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
     public function __construct(array $config = [])
     {
-        if (version_compare(JVERSION, '5.3', '>=')) {
-            parent::__construct($config);
-        } else {
-            $dispatcher =  Factory::getApplication()->getDispatcher();  //@phpstan-ignore method.deprecatedInterface
-            parent::__construct($dispatcher, $config);
-        }
+        parent::__construct($config);
     }
 
     /**

@@ -19,6 +19,7 @@ use Blc\Component\Blc\Administrator\Traits\BlcHelpTrait;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseAwareInterface;
@@ -52,11 +53,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
     public function __construct(array $config = [])
     {
-        if (version_compare(JVERSION, '5.3', '>=')) {
-            parent::__construct($config);
-        } else {
-            parent::__construct(Factory::getApplication()->getDispatcher(), $config);
-        }
+        parent::__construct($config);
 
         $this->componentConfig = ComponentHelper::getParams('com_blc');
     }

@@ -46,7 +46,13 @@ return new class () implements
                  * @since  24.44.6625
                  */
                 private $minimumBlcVersion    = '25.44.7591';
-                private $minimumJoomlaVersion = '5.2';
+                /**
+                 * Minimum  Joomla version to check
+                 *
+                 * @var    string
+                 * @since  4.0.0
+                 */
+                private string $minimumJoomlaVersion = '5.4';
                 public function __construct()
                 {
                     $this->app = Factory::getApplication();

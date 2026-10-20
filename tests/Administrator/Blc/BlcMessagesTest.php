@@ -99,7 +99,7 @@ class BlcMessagesTest extends UnitTestCase
                 'type'    => 'error',
             ]
         );
-        $result =  $this->messages->getMessageQueue(true);
+        $this->messages->getMessageQueue(true);
         $result =  $this->messages->getMessageQueue();
         $this->assertCount(
             0,
@@ -109,50 +109,55 @@ class BlcMessagesTest extends UnitTestCase
 
     public function testIdentical()
     {
+    
         $msg            = __FUNCTION__;
 
-        $result         = $this->messages->enqueueMessage($msg, 'error');
-        $result         = $this->messages->enqueueMessage($msg, 'error');
+        $this->messages->enqueueMessage($msg, 'error');
+        $this->messages->enqueueMessage($msg, 'error');
         $result         =  $this->messages->getMessageQueue();
-        $this->assertCount(1, $result);
+        $this->assertCount(1, $result, json_encode($result, JSON_PRETTY_PRINT));
     }
 
     public function testDifferentMessage()
     {
+      
         $msg            = __FUNCTION__;
         $this->messages->enqueueMessage($msg . ' 1', 'error');
         $this->messages->enqueueMessage($msg . ' 2', 'error');
         $result =  $this->messages->getMessageQueue();
-        $this->assertCount(2, $result);
+        $this->assertCount(2, $result, json_encode($result, JSON_PRETTY_PRINT));;
     }
 
     public function testDifferentType()
     {
+      
         $msg            = __FUNCTION__;
-        $result         = $this->messages->enqueueMessage($msg, 'error');
-        $result         = $this->messages->enqueueMessage($msg, 'info');
+        $this->messages->enqueueMessage($msg, 'error');
+        $this->messages->enqueueMessage($msg, 'info');
         $result         =  $this->messages->getMessageQueue();
-        $this->assertCount(2, $result);
+        $this->assertCount(2, $result, json_encode($result, JSON_PRETTY_PRINT));
     }
 
     public function testmoveToApplication()
     {
+       
         $msg            = __FUNCTION__;
-        $result         = $this->messages->enqueueMessage($msg, 'error');
-        $result         = $this->messages->enqueueMessage($msg, 'info');
+        $this->messages->enqueueMessage($msg, 'error');
+        $this->messages->enqueueMessage($msg, 'info');
         $this->messages->moveToApplication($this->getApplication());
-        $result = $this->getApplication()->getMessageQueue();
-        $this->assertCount(2, $result);
+        $result = $this->getApplication()->getMessageQueue(true);
+        $this->assertCount(2, $result, json_encode($result, JSON_PRETTY_PRINT));
     }
 
     public function testmoveToApplicationNull()
     {
+       
         $msg            = __FUNCTION__;
 
-        $result         = $this->messages->enqueueMessage($msg, 'error');
-        $result         = $this->messages->enqueueMessage($msg, 'info');
+        $this->messages->enqueueMessage($msg, 'error');
+        $this->messages->enqueueMessage($msg, 'info');
         $this->messages->moveToApplication();
-        $result = $this->getApplication()->getMessageQueue();
-        $this->assertCount(2, $result);
+        $result = $this->getApplication()->getMessageQueue(true);
+        $this->assertCount(2, $result, json_encode($result, JSON_PRETTY_PRINT));
     }
 }

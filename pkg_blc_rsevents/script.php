@@ -36,16 +36,16 @@ return new class () implements ServiceProviderInterface {
                  * Minimum  Joomla version to check
                  *
                  * @var    string
-                 * @since  24.44.6991
+                 * @since  4.0.0
                  */
-                private $minimumJoomlaVersion = '5.2';
+                private string $minimumJoomlaVersion = '5.4';
                 /**
                  * Minimum  PHP version to check
                  *
                  * @var    string
                  * @since  24.44.6991
                  */
-                private $minimumPHPVersion = '8.2';
+                private $minimumPHPVersion = '8.3';
                 /**
                  * Minimum  MariaDB  version to check
                  *

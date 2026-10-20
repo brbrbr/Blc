@@ -9,7 +9,6 @@ use Blc\Component\Blc\Administrator\Table\LinkTable;
 use Blc\Component\Blc\Administrator\Traits\BlcSetAltTrait;
 use Blc\Tests\UnitTestCase;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Registry\Registry;
@@ -175,12 +174,9 @@ class BlcSetAltTraitTest extends UnitTestCase
 
             public function __construct(array $config = []) //wrong way around J4 workaround
             {
-                if (version_compare(JVERSION, '5.3', '<')) {
-                    $subject =  Factory::getApplication()->getDispatcher();
-                    parent::__construct($subject, $config);
-                } else {
-                    parent::__construct($config);
-                }
+
+                parent::__construct($config);
+
                 $this->params          = new Registry();
                 $this->componentConfig =  ComponentHelper::getParams('com_blc');
             }

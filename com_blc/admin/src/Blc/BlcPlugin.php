@@ -18,7 +18,6 @@ namespace Blc\Component\Blc\Administrator\Blc;
 
 use Blc\Component\Blc\Administrator\Traits\BlcExtractTrait;
 use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
@@ -43,11 +42,9 @@ abstract class BlcPlugin extends CMSPlugin implements DatabaseAwareInterface
             "Using 'BlcPlugin' is deprecated since BLC 24.44 and will be removed in BLC 26.0. Use 'CMSPlugin' instead.",
             E_USER_DEPRECATED
         );
-        if (version_compare(JVERSION, '5.3', '>=')) {
-            parent::__construct($config);
-        } else {
-            parent::__construct(Factory::getApplication()->getDispatcher(), $config);
-        }
+
+        parent::__construct($config);
+
 
         $this->componentConfig = ComponentHelper::getParams('com_blc');
     }

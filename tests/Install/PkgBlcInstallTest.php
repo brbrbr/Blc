@@ -5,12 +5,7 @@ declare(strict_types=1);
 namespace Blc\Tests\Install;
 
 use Blc\Tests\UnitTestCase;
-use ReflectionClass;
-use ReflectionMethod;
-use RuntimeException;
-
 use Joomla\CMS\Installer\InstallerScriptInterface;
-
 
 final class PkgBlcInstallTest extends UnitTestCase
 {
@@ -20,8 +15,8 @@ final class PkgBlcInstallTest extends UnitTestCase
     {
         parent::setUp();
 
-        $scriptPath = dirname(__DIR__, 2) . '/pkg_blc/script.php';
-       
+        $scriptPath = \dirname(__DIR__, 2) . '/pkg_blc/script.php';
+
 
         if (!is_file($scriptPath)) {
             $this->markTestSkipped('Installer script.php not found.');
@@ -72,7 +67,7 @@ final class PkgBlcInstallTest extends UnitTestCase
         }
 
         $result = $this->invokeCheckCurl('blabla://www.example.com');
-      
+
 
         $this->assertFalse($result);
     }
@@ -83,18 +78,18 @@ final class PkgBlcInstallTest extends UnitTestCase
         $result = $method->invoke($this->provider, $url);
 
         if (!\is_bool($result)) {
-            throw new RuntimeException('checkCurl() did not return a bool.');
+            throw new \RuntimeException('checkCurl() did not return a bool.');
         }
 
         return $result;
     }
 
-    private function getCheckCurlMethod(): ReflectionMethod
+    private function getCheckCurlMethod(): \ReflectionMethod
     {
-        $reflection = new ReflectionClass($this->provider);
+        $reflection = new \ReflectionClass($this->provider);
 
         if (!$reflection->hasMethod('checkCurl')) {
-            throw new RuntimeException('Method checkCurl() not found in provider script.');
+            throw new \RuntimeException('Method checkCurl() not found in provider script.');
         }
 
         $method = $reflection->getMethod('checkCurl');

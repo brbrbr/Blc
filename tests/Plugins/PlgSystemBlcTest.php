@@ -17,6 +17,8 @@ use Blc\Component\Blc\Administrator\Interface\BlcExtractInterface;
 use Blc\Plugin\System\Blc\CliCommand;
 use Blc\Plugin\System\Blc\Extension\Blc;
 use Blc\Tests\UnitTestCase;
+use Joomla\Application\ApplicationEvents;
+use Joomla\Application\Event\ApplicationEvent;
 use Joomla\CMS\Application\ConsoleApplication;
 use Joomla\CMS\Event\Extension\AfterUninstallEvent;
 use Joomla\CMS\Event\Model;
@@ -25,7 +27,6 @@ use Joomla\CMS\Extension\ExtensionHelper;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Plugin\PluginHelper;
-use Joomla\Event\Event;
 use PHPUnit\Framework\Attributes;
 
 /**
@@ -178,12 +179,9 @@ class PlgSystemBlcTest extends UnitTestCase
         ];
 
 
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onContentAfterSave', $arguments);
-        } else {
-            $event     = new Model\AfterSaveEvent('onContentAfterSave', $arguments);
-        }
+
+        $event     = new Model\AfterSaveEvent('onContentAfterSave', $arguments);
+
         $this->getDispatcher()->dispatch('onContentAfterSave', $event);
         $this->getDispatcher()->removeListener('onBlcContainerChanged', [$mock, 'onBlcContainerChanged']);
     }
@@ -214,12 +212,9 @@ class PlgSystemBlcTest extends UnitTestCase
         ];
 
 
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onContentAfterDelete', $arguments);
-        } else {
-            $event     = new Model\AfterDeleteEvent('onContentAfterDelete', $arguments);
-        }
+
+        $event     = new Model\AfterDeleteEvent('onContentAfterDelete', $arguments);
+
         $this->getDispatcher()->dispatch('onContentAfterDelete', $event);
         $this->getDispatcher()->removeListener('onBlcContainerChanged', [$mock, 'onBlcContainerChanged']);
     }
@@ -249,12 +244,9 @@ class PlgSystemBlcTest extends UnitTestCase
             'data'    => [],
         ];
 
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onExtensionAfterSave', $arguments);
-        } else {
-            $event     = new Model\AfterSaveEvent('onExtensionAfterSave', $arguments);
-        }
+
+        $event     = new Model\AfterSaveEvent('onExtensionAfterSave', $arguments);
+
 
         $this->getDispatcher()->dispatch('onExtensionAfterSave', $event);
         $this->getDispatcher()->removeListener('onBlcExtensionAfterSave', [$mock, 'onBlcExtensionAfterSave']);
@@ -273,23 +265,15 @@ class PlgSystemBlcTest extends UnitTestCase
 
 
         $lang   =   $this->cleanLanguageStrings();
-        $this->assertFalse($lang->hasKey('COM_BLC_PLUGIN_ACCESS_LBL'));
-        $plugin->onContentPrepareForm($form, $eventData);
-        $this->assertTrue($lang->hasKey('COM_BLC_PLUGIN_ACCESS_LBL'));
 
-
-        $this->cleanLanguageStrings();
         $this->assertFalse($lang->hasKey('COM_BLC_PLUGIN_ACCESS_LBL'));
         $arguments = [
             'subject' => $form,
             'data'    => $eventData,
         ];
-        if (version_compare(JVERSION, '5', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onExtensionAfterSave', $arguments);
-        } else {
-            $event     = new Model\PrepareFormEvent('onExtensionAfterSave', $arguments);
-        }
+
+        $event     = new Model\PrepareFormEvent('onExtensionAfterSave', $arguments);
+
         $plugin->onContentPrepareForm($event);
         $this->assertTrue($lang->hasKey('COM_BLC_PLUGIN_ACCESS_LBL'));
     }
@@ -297,9 +281,7 @@ class PlgSystemBlcTest extends UnitTestCase
 
     public function testonAjaxBlcUpdate()
     {
-        if (version_compare(JVERSION, '5', '<')) {
-            $this->markTestSkipped('onAjaxBlcUpdate not implemented for Joomla 4');
-        }
+
         $this->expectNotToPerformAssertions();
         $plugin =  $this->bootPlugin();
 
@@ -401,9 +383,10 @@ class PlgSystemBlcTest extends UnitTestCase
         $plugin =  $this->bootPlugin();
         //  $plugin->setApplication($app);
 
-        $event     = new AjaxEvent('onAjaxEvent', [
-            'subject' => $app,
-        ]);
+        $event     = new ApplicationEvent(
+            ApplicationEvents::BEFORE_EXECUTE,
+            $app
+        );
 
 
         $this->expectNotToPerformAssertions();
@@ -614,21 +597,5 @@ class PlgSystemBlcTest extends UnitTestCase
 
         $plugin->onExtensionAfterUninstall($event);
         $this->assertMessageQueue('info', empty: false);
-    }
-
-    public function testonExtensionAfterUninstallJ4()
-    {
-        $plugin =  $this->bootPlugin();
-        //code coverage
-        $event = $this->createMock(Event::class);
-        $event->expects($this->once())->method('getArguments')->willReturn([]);
-        $plugin->onExtensionAfterUninstall($event);
-
-        $event     = $this->createMock(Event::class);
-        $installer = $this->createStub(Installer::class);
-        $event->expects($this->once())->method('getArguments')->willReturn([$installer]);
-        //  $this->expectNotToPerformAssertions();
-
-        $plugin->onExtensionAfterUninstall($event);
     }
 }

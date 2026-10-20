@@ -109,7 +109,7 @@ trait BlcMessageTrait
      */
     protected function enqueueMessage(string $message, string $type = 'info', bool $isBlc = true): void
     {
-     
+
         if ($isBlc) {
             BlcMessages::getInstance()->enqueueMessage($message, $type);
         } else {

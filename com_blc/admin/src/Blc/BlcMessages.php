@@ -46,7 +46,7 @@ class BlcMessages extends BlcModule
      * @param   string  $msg   The message to enqueue.
      * @param   string  $type  The message type. Default is message.
      *
-     * @return  void
+     * @return  array  The message array.
      *
      * @since   24.44.6882
      */

@@ -17,6 +17,7 @@ use Blc\Tests\UnitTestCase;
 use Joomla\CMS\Table\Module as BaseTable;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Event\DispatcherInterface;
+use Joomla\CMS\MVC\Model\ModelInterface;
 use PHPUnit\Framework\Attributes;
 
 /**
@@ -54,22 +55,42 @@ class PlgBlcModcustomTest extends UnitTestCase
         parent::testBootPluginService();
     }
 
-    public function getModel($component, $model, $client = 'Administrator', array $config = ['ignore_request' => true])
+    /**
+     * Boots the component with the given name.
+     *
+     * @param   string  $component  The component to boot.
+     * @param   string  $model  The model to create.
+     * @param   string  $client  The Joomla client site/administrator
+     * @param   array $config;
+     * @return  ModelInterface
+     *
+     * @since   4.0.0
+     */
+
+    public function getModel(string  $component, string $model, string  $client = 'Administrator', array $config = ['ignore_request' => true]): ModelInterface
     {
-        return new class ($this->getDatabase(), $this->getDispatcher(), $this) extends BaseTable {
-            protected $parent;
-            public function getItem($pks)
+        return new class($this->getDatabase(), $this->getDispatcher(), $this) extends BaseTable implements ModelInterface {
+            protected UnitTestCase $parent;
+            public function getItem(mixed $pks)
             {
 
                 $this->load($pks);
                 return (object) get_object_vars($this);
             }
 
+            public function getName()
+            {
+
+                return 'dummyModel';
+            }
+
+
             public function getTable($type = 'Module', $prefix = '\\Joomla\\CMS\\Table\\')
             {
                 $tableClass = $prefix  . ucfirst((string) $type);
                 return new $tableClass($this->parent->getDatabase(), $this->parent->getDispatcher());
             }
+
             public function __construct(DatabaseDriver $db, ?DispatcherInterface $dispatcher = null, ?UnitTestCase $parent = null)
             {
 
@@ -82,7 +103,7 @@ class PlgBlcModcustomTest extends UnitTestCase
                 $model = $this->parent->getModel('com_modules', 'Module');
                 $res   = $model->save($src);
                 if (!$res) {
-                    throw new Execption($model->getError());
+                    throw new \Exception($model->getError());
                 }
 
                 return $res;

@@ -91,7 +91,7 @@ class BlcModuleTest extends UnitTestCase
         $instance2 = TestBlcModule::getInstance();
 
         $this->assertSame($instance1, $instance2);
-        $this->assertSame(spl_object_hash($instance1), spl_object_hash($instance2));
+        $this->assertSame(spl_object_id($instance1), spl_object_id($instance2));
     }
 
     #[Test]
@@ -102,7 +102,7 @@ class BlcModuleTest extends UnitTestCase
         $instance2 = TestBlcModule::getInstance(false);
 
         $this->assertNotSame($instance1, $instance2);
-        $this->assertNotSame(spl_object_hash($instance1), spl_object_hash($instance2));
+        $this->assertNotSame(spl_object_id($instance1), spl_object_id($instance2));
     }
 
     #[Test]
@@ -110,12 +110,12 @@ class BlcModuleTest extends UnitTestCase
     public function testResetInstanceClearsSingleton(): void
     {
         $instance1   = TestBlcModule::getInstance();
-        $objectHash1 = spl_object_hash($instance1);
+        $objectHash1 = spl_object_id($instance1);
 
         TestBlcModule::resetInstance();
 
         $instance2   = TestBlcModule::getInstance();
-        $objectHash2 = spl_object_hash($instance2);
+        $objectHash2 = spl_object_id($instance2);
 
         $this->assertNotSame($objectHash1, $objectHash2);
     }

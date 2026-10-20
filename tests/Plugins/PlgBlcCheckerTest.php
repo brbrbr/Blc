@@ -138,7 +138,7 @@ class PlgBlcCheckerTest extends UnitTestCase
         $curlChecker->instance->clearCookies();
         $checker  = $this->bootPlugin(config: $config);
         $linkChecker->unregisterChecker($this->class);
-        $linkChecker->registerChecker($checker, 5, true);
+        $linkChecker->registerChecker($checker, 5);
         $linkChecker->checkLink($linkItem);
 
         $curlCookies = $curlChecker->instance->cookies;
@@ -169,7 +169,7 @@ class PlgBlcCheckerTest extends UnitTestCase
 
         $checker = $this->bootPlugin(config: $this->customConfig('uitinalmelo.nl', ["match" => "www", 'cookiestring' => $cookie, 'signature' => $signature]));
         $linkChecker->unregisterChecker($this->class);
-        $linkChecker->registerChecker($checker, 5, true);
+        $linkChecker->registerChecker($checker, 5);
 
         $url = 'https://www.uitinalmelo.nl/overnachten/kamperen/24441-camperplaats-centrum-almelo/';
 
@@ -213,7 +213,7 @@ class PlgBlcCheckerTest extends UnitTestCase
 
         $checker = $this->bootPlugin(config: $this->customConfig("uitinzwolloe\nuitinalmelo.nl", ["match" => "www", 'cookiestring' => $cookie, 'signature' => $signature]));
         $linkChecker->unregisterChecker($this->class);
-        $linkChecker->registerChecker($checker, 5, true);
+        $linkChecker->registerChecker($checker, 5);
 
         $url = 'https://www.uitinalmelo.nl/overnachten/kamperen/24441-camperplaats-centrum-almelo/';
 
@@ -226,7 +226,7 @@ class PlgBlcCheckerTest extends UnitTestCase
 
         $curlChecker->instance->clearCookieJar();
 
-        $this->assertEmpty($linkItem->final_url, "Final URL should be empty\n" . $linkItem->final_url);
+        $this->assertEmpty($linkItem->final_url, "Final URL should be empty: {$url} -> {$linkItem->final_url}\n" . json_encode($linkItem->log['Request Log'] ?? [], JSON_PRETTY_PRINT));
     }
 
 
@@ -242,21 +242,21 @@ class PlgBlcCheckerTest extends UnitTestCase
         $linkChecker  = $this->getBlcCheckLink();
         $checker      = $this->bootPlugin(config: $this->customConfig('cascadedesigns.com'));
         $linkChecker->unregisterChecker($this->class);
-        $linkChecker->registerChecker($checker, 5, true);
+        $linkChecker->registerChecker($checker, 5);
 
         $url = 'https://cascadedesigns.com/products/elixir-2-backpacking-tent';
 
         $linkItem = $this->loadLinkItem($url);
 
         $linkChecker->checkLink($linkItem);
-        $this->assertEmpty($linkItem->final_url, "Final URL should be empty\n" . $linkItem->final_url);
+        $this->assertEmpty($linkItem->final_url, "Final URL should be empty: {$url} -> {$linkItem->final_url}");
 
         //test reset of options
 
         $linkChecker->unregisterChecker($this->class);
 
         $linkChecker->checkLink($linkItem);
-        $this->assertNotEmpty($linkItem->final_url, "Final URL should not be empty\n" . $linkItem->final_url);
+        $this->assertNotEmpty($linkItem->final_url, "Final URL should not be empty: {$url} -> {$linkItem->final_url}" . json_encode($linkItem->log['Request Log'] ?? [], JSON_PRETTY_PRINT));
     }
 
 

@@ -42,14 +42,14 @@ return new class() implements ServiceProviderInterface {
                  * @var    string
                  * @since  4.0.0
                  */
-                private $minimumJoomlaVersion = '4.4';
+                private string $minimumJoomlaVersion = '5.4';
                 /**
                  * Minimum  PHP version to check
                  *
                  * @var    string
                  * @since  4.0.0
                  */
-                private $minimumPHPVersion = '8.1';
+                private $minimumPHPVersion = '8.3';
                 /**
                  * Minimum  MariaDB  version to check
                  *
@@ -162,6 +162,8 @@ return new class() implements ServiceProviderInterface {
                     //25.44.6807
                     '/administrator/components/com_blc/src/Traits/BlcReplaceAltTrait.php', //renamed during DEV
                     '/administrator/components/com_blc/src/Interface/BlcReplaceAltInterface.php', //renamed during DEV
+                    //26.54.8538
+                    '/administrator/components/com_blc/src/Blc/BlcParsers.php',
 
 
 

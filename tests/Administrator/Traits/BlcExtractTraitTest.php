@@ -9,7 +9,6 @@ use Blc\Component\Blc\Administrator\Traits\BlcExtractTrait;
 use Blc\Tests\UnitTestCase;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Model;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Registry\Registry;
@@ -196,12 +195,9 @@ class BlcExtractTraitTest extends UnitTestCase
 
             public function __construct(array $config = [])
             {
-                if (version_compare(JVERSION, '5.3', '<')) {
-                    $subject =  Factory::getApplication()->getDispatcher();
-                    parent::__construct($subject, $config);
-                } else {
-                    parent::__construct($config);
-                }
+
+                parent::__construct($config);
+
                 $this->params          = new Registry();
                 $this->componentConfig =  ComponentHelper::getParams('com_blc');
             }
@@ -430,12 +426,9 @@ class BlcExtractTraitTest extends UnitTestCase
             'data'    => [],
         ];
 
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onExtensionAfterSave', $arguments);
-        } else {
-            $event     = new Model\AfterSaveEvent('onExtensionAfterSave', $arguments);
-        }
+
+        $event     = new Model\AfterSaveEvent('onExtensionAfterSave', $arguments);
+
         $this->clearMessageQueue();
 
         $this->getDispatcher()->addListener('onBlcExtensionAfterSave', [$plugin, 'onBlcExtensionAfterSave']);

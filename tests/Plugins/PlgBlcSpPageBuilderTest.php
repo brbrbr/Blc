@@ -14,6 +14,7 @@ namespace Blc\Tests\Plugins;
 
 use Blc\Plugin\Blc\SpPageBuilder\Extension\BlcPluginActor;
 use Blc\Tests\UnitTestCase;
+use Joomla\CMS\MVC\Model\ModelInterface;
 use PHPUnit\Framework\Attributes;
 
 /**
@@ -59,7 +60,20 @@ class PlgBlcSpPageBuilderTest extends UnitTestCase
     {
         parent::testBootPluginService();
     }
-    public function getModel($component, $model, $client = 'Administrator', array $config = ['ignore_request' => true])
+
+    /**
+     * Boots the component with the given name.
+     *
+     * @param   string  $component  The component to boot.
+     * @param   string  $model  The model to create.
+     * @param   string  $client  The Joomla client site/administrator
+     * @param   array $config;
+     * @return  ModelInterface
+     *
+     * @since   4.0.0
+     */
+
+    public function getModel(string $component, string $model, string $client = 'Administrator', array $config = ['ignore_request' => true]): ModelInterface
     {
         if ($component == 'com_sppagebuilder') {
             $client     = 'SppagebuilderModel';

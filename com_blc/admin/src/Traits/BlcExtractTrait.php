@@ -37,8 +37,8 @@ use Joomla\Registry\Registry;
 trait BlcExtractTrait
 {
     //recheck if the last synch was after this date.
-    protected $synchStillValidDate;
-    protected $parseLimit             = 1;
+    protected Date $synchStillValidDate;
+    protected int $parseLimit             = 1;
 
     public function pluginCanReplaceLink()
     {
@@ -47,15 +47,13 @@ trait BlcExtractTrait
 
     public static function getSubscribedEvents(): array
     {
-        return [
-
-        ];
+        return [];
     }
 
-    public function __get($name)
+    public function __get(string $name)
     {
         return match ($name) {
-            'context' => $this->context,
+            'context' => $this->context, //@phpstan-ignore property.notFound
             'name'    => $this->_name,
             default   => null
         };
@@ -88,7 +86,6 @@ trait BlcExtractTrait
     /**
      *
      * @since 24.44.6744
-     * @param int $id
      *
      * @return Table
      *
@@ -114,11 +111,18 @@ trait BlcExtractTrait
         $table->load($id);
         return $table;
     }
+    /**
+     * @param \stdClass $instance
+     */
 
     public function getViewLink($instance): string
     {
         throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, __CLASS__));
     }
+
+    /**
+     * @param \stdClass $instance
+     */
 
     public function getEditLink($instance): string
     {
@@ -126,11 +130,20 @@ trait BlcExtractTrait
         throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, __CLASS__));
     }
 
+    /**
+     * @param \stdClass $instance
+     */
+
     public function getTitle($instance): string
     {
         $table = $this->getContainerTableById($instance->container_id);
         return $table->title ?? Text::sprintf('COM_BLC_PLUGIN_TITLE_NOT_FOUND', $instance->container_id);
     }
+
+    /**
+     * @param \stdClass $instance
+     * @param string $target
+     */
 
     protected function getMessageLinks($instance, $target = "replaced")
     {
@@ -182,7 +195,6 @@ trait BlcExtractTrait
 
     /**
      * this will clean up all synch data for deleted and expired content
-     * @param bool $onlyOrhpans delete only orphans (true) or purge all (false)
      *
      */
 
@@ -212,7 +224,7 @@ trait BlcExtractTrait
 
         $context   = $event->getContext();
 
-
+        //@phpstan-ignore property.notFound
         if ($context != $this->context) {
             return;
         }
@@ -284,9 +296,11 @@ trait BlcExtractTrait
     /**
      * this function is called in some add situatins where the container is deleted.
      * mainly used in tests
+     * @param int $id
      * @since 25.44.7545
+     * 
      */
-    protected function cleanupSynchId($id)
+    protected function cleanupSynchId(int $id)
     {
         $synchTable = $this->getItemSynch($id, false); //no need to create if it does not exist
         if ($synchTable->id) {
@@ -306,7 +320,7 @@ trait BlcExtractTrait
         $main  = $db->getQuery(true);
         $main->select('*')
             ->from($db->quoteName('#__blc_synch', 's'))
-            ->where($db->quoteName('s.container_id') . ' = ' . $db->quoteName("a.{$this->primary}"))
+            ->where($db->quoteName('s.container_id') . ' = ' . $db->quoteName("a.{$this->primary}"))     //@phpstan-ignore property.notFound
             ->where($db->quoteName('s.plugin_name') . ' = ' . $db->quote($this->_name)); //bind fiai query used twice
         $mainString =  $main->__toString();
 
@@ -315,7 +329,7 @@ trait BlcExtractTrait
         $query->extendWhere('AND', $wheres, 'OR');
     }
 
-    protected function getUnsynchedCount()
+    protected function getUnsynchedCount(): int
     {
         $db    = $this->getDatabase();
         $query = $this->getQuery();
@@ -335,7 +349,7 @@ trait BlcExtractTrait
         return $count;
     }
 
-    protected function setLimit($query)
+    protected function setLimit(DatabaseQuery $query): void
     {
         $query->setLimit($this->parseLimit);
     }

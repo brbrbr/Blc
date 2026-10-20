@@ -88,11 +88,8 @@ class HtmlView extends BaseHtmlView
         $canDo = BlcHelper::getActions();
 
         if ($canDo->get('core.manage')) {
-            if (version_compare(JVERSION, '5.0', '<')) {
-                $toolbar = Toolbar::getInstance('toolbar'); //@phpstan-ignore staticMethod.deprecated
-            } else {
-                $toolbar = $this->getDocument()->getToolbar();
-            }
+            $toolbar = $this->getDocument()->getToolbar();
+
 
             $ignored = $this->item->working == HTTPCODES::BLC_WORKING_IGNORE;
             $working = $this->item->working == HTTPCODES::BLC_WORKING_WORKING;

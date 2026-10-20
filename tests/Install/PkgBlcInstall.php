@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Blc\Tests\Install;
 
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
-use ReflectionMethod;
-use RuntimeException;
 
 final class PkgBlcInstall extends TestCase
 {
@@ -17,7 +14,7 @@ final class PkgBlcInstall extends TestCase
     {
         parent::setUp();
 
-        $scriptPath = dirname(__DIR__, 2) . '/script.php';
+        $scriptPath = \dirname(__DIR__, 2) . '/script.php';
 
         if (!is_file($scriptPath)) {
             $this->markTestSkipped('Installer script.php not found.');
@@ -38,7 +35,7 @@ final class PkgBlcInstall extends TestCase
         // Build a tiny container test-double that captures the registered InstallerScriptInterface instance.
         $captured = null;
 
-        $container = new class($captured) {
+        $container = new class ($captured) {
             public ?object $capturedScript = null;
 
             public function __construct(&$capturedScriptRef)
@@ -89,22 +86,21 @@ final class PkgBlcInstall extends TestCase
         $result = $method->invoke($this->installerScript, $url);
 
         if (!\is_bool($result)) {
-            throw new RuntimeException('checkCurl() did not return a bool.');
+            throw new \RuntimeException('checkCurl() did not return a bool.');
         }
 
         return $result;
     }
 
-    private function getCheckCurlMethod(): ReflectionMethod
+    private function getCheckCurlMethod(): \ReflectionMethod
     {
-        $reflection = new ReflectionClass($this->installerScript);
+        $reflection = new \ReflectionClass($this->installerScript);
 
         if (!$reflection->hasMethod('checkCurl')) {
-            throw new RuntimeException('Method checkCurl() not found on installer script.');
+            throw new \RuntimeException('Method checkCurl() not found on installer script.');
         }
 
         $method = $reflection->getMethod('checkCurl');
-        $method->setAccessible(true);
 
         return $method;
     }

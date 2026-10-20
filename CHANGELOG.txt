@@ -20,7 +20,14 @@
  * L Language
  * N Note
  */
- 26.44.8340
+26.54.8538
+ ^ Minimum PHP version 8.3
+ ^ changed handling of redirect links
+ ^ added a clearer message for 429 limited requests and cloudflare
+26.54.8411
+ ^ Supported Joomla Versions 5.4 - 7.0
+ # J7: depricated ->get('id') to ->id
+26.44.8340
  # wrong message queue in external plugin
 25.44.8057
  # Re-extract deadlock when 'Re-extract interval (days)' is set to zero, min value is now 1.

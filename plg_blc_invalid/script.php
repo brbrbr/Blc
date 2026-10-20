@@ -39,7 +39,13 @@ return new class () implements
                 // phpcs:enable PSR12.Classes.AnonClassDeclaration
                 private readonly CMSApplicationInterface $app;
                 private readonly DatabaseInterface $db;
-                private string $minimumJoomlaVersion = '5.3';
+                /**
+                 * Minimum  Joomla version to check
+                 *
+                 * @var    string
+                 * @since  4.0.0
+                 */
+                private string $minimumJoomlaVersion = '5.4';
                 private string $minimumBlcVersion    = '25.44.7591';
                 public function __construct()
                 {

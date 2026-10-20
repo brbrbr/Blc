@@ -48,11 +48,8 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Dat
 
     public function __construct(array $config = [])
     {
-        if (version_compare(JVERSION, '5.3', '>=')) {
-            parent::__construct($config);
-        } else {
-            parent::__construct(Factory::getApplication()->getDispatcher(), $config);
-        }
+
+        parent::__construct($config);
 
         $this->componentConfig = ComponentHelper::getParams('com_blc');
     }

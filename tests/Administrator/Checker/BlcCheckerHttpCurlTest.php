@@ -49,6 +49,7 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
     {
         return   [
             ['url' => 'https://brambring.nl/joomla'],
+               ['url' => 'http://brambring.nl/'],
             // return 'location' without host
             ['url' => 'https://dev.projecten.dev/redirect-without-host.php'],
         ];
@@ -58,7 +59,7 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
     {
         return   [
             //    ['url' => 'https://brambring.nl',  'code' => 200],
-            //    ['url' => 'http://brambring.nl',  'code' => 200], //redirect reported as 200!
+                ['url' => 'http://brambring.nl',  'code' => 200], //redirect reported as 200!
             //    ['url' => 'https://Brambring.nl',  'code' => 200], //redirect reported as 200!
             //    ['url' => 'http://brambring.nl/xyz',  'code' => 404],
             //    ['url' => 'https://facebook.com',  'code' => 200],
@@ -84,6 +85,14 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         $this->assertInstanceOf(BlcCheckerHttpCurl::class, $checker);
         $this->isSingeTon($checker);
     }
+
+    /**
+     * Test whether the HTTP CURL checker can process the provided link.
+     *
+     * @param string $url The URL to evaluate.
+     * @param int   $canCheck Expected result from canCheckLink().
+     */
+
     #[Attributes\DataProvider('canCheckLinkProvider')]
     public function testcanCheckLink($url, $canCheck)
     {
@@ -93,17 +102,26 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         $this->assertSame($checker->canCheckLink($linkItem), $canCheck);
         $this->assertMessageQueue();
     }
+
+    /**
+     *
+     * @param string $url The URL to evaluate.
+     * @param int   $code Expected http response code.
+     */
     #[Attributes\DataProvider('checkLinkProvider')]
     public function testCheckLink($url, $code)
     {
         $checker  = BlcCheckerHttpCurl::getInstance();
 
         $config              = \Joomla\CMS\Component\ComponentHelper::getParams('com_blc');
+        $config->set('timeout_http', 10); // badssl is slow sometime
+        $config->set('timeout_cli', 10); // badssl is slow sometime
         $linkItem            = $this->loadLinkItem($url);
         $linkItem->http_code = HTTPCODES::BLC_CHECK_UNSET;
         $checker->checkLink($linkItem, $config);
+       
 
-        $this->assertSame($linkItem->http_code, $code, $url . "\n" .  json_encode($linkItem->log, JSON_PRETTY_PRINT));
+        $this->assertSame($linkItem->http_code, $code, $url . "\n" .  json_encode([$linkItem->log, $checker->getCurlOpts()], JSON_PRETTY_PRINT));
     }
 
 
@@ -131,6 +149,11 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         );
     }
 
+    /**
+     *
+     * @param string $url The URL to evaluate.
+     */
+
     #[Attributes\DataProvider('canRedirectLinkProvider')]
     public function testRedirectlUrl($url)
     {
@@ -139,9 +162,37 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
 
         $config = ComponentHelper::getParams('com_blc');
         //facke open_basedir
+        $config->set('follow', true);
+
+      
+
+        $linkItem = $this->loadLinkItem($url);
+        $checker->checkLink($linkItem, $config);
+
+        $this->assertNotEmpty($linkItem->final_url);
+        $host = parse_url((string) $linkItem->final_url, PHP_URL_HOST);
+        $this->assertNotEmpty($host);
+        $this->assertNotSame($url, $linkItem->final_url);
+
+        $this->assertSame($linkItem->http_code, 200);
+    }
+
+        /**
+     *
+     * @param string $url The URL to evaluate.
+     */
+
+    #[Attributes\DataProvider('canRedirectLinkProvider')]
+    public function testNotRedirectlUrl($url)
+    {
+
+        $checker  = BlcCheckerHttpCurl::getInstance();
+
+        $config = ComponentHelper::getParams('com_blc');
+        //facke open_basedir
         $config->set('follow', false);
 
-        //this url return a partial link without host
+      
 
         $linkItem = $this->loadLinkItem($url);
         $checker->checkLink($linkItem, $config);
@@ -242,28 +293,28 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         $checker->checkLink($linkItem, $config);
         $this->assertNotEmpty($checker->cookies);
         $this->assertStringContainsString($uniqid, $linkItem->log['Verbose Log']);
-        $cookieJar = $checker->cookieJar;
-        $this->assertFileExists($cookieJar);
-        $content = file_get_contents($cookieJar);
+        $cookieJarPath = $checker->cookieJarPath;
+        $this->assertFileExists($cookieJarPath);
+        $content = file_get_contents($cookieJarPath);
         $this->assertStringContainsString($uniqid, $content);
     }
     public static function sslVersionProvider()
     {
         return [
             [
-                'CURL_SSLVERSION_DEFAULT',
+                CURL_SSLVERSION_DEFAULT,
                 CURL_SSLVERSION_DEFAULT,
             ],
             [
-                'CURL_SSLVERSION_MAX_DEFAULT',
+                CURL_SSLVERSION_MAX_DEFAULT,
                 CURL_SSLVERSION_MAX_DEFAULT,
             ],
             [
-                'CURL_SSLVERSION_TLSv1_3',
+                CURL_SSLVERSION_TLSv1_3,
                 CURL_SSLVERSION_TLSv1_3,
             ],
             [
-                'CURL_SSLVERSION_TLSv1_4',
+                'CURL_SSLVERSION_TLSv1_4', //bestaat niet
                 CURL_SSLVERSION_MAX_DEFAULT,
             ],
             [
@@ -278,6 +329,19 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
 
         ];
     }
+
+    
+
+/**
+     * Test SSL version resolution.
+     *
+     * Ensures configured SSL version identifiers are resolved to the
+     * expected cURL SSL version constants.
+     *
+     * @dataProvider sslVersionProvider
+     * @param string $sslVersionString The configured SSL version identifier.
+     * @param int    $sslVersionConstant The expected resolved cURL SSL version constant.
+     */
     #[Attributes\DataProvider('sslVersionProvider')]
     public function testsetSSlVersion($sslVersionString, $sslVersionConstant)
     {

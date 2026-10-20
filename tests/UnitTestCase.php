@@ -30,6 +30,7 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Application\AfterInitialiseEvent;
+use Joomla\CMS\MVC\Model\ModelInterface;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Extension\DummyPlugin;
 use Joomla\CMS\Extension\ExtensionHelper;
@@ -111,7 +112,7 @@ abstract class UnitTestCase extends TestCase
             $input = new Input();
         }
 
-        $app =  new class ($input, $this->container->get('config'), null, $this->container) extends CMSApplication {
+        $app =  new class($input, $this->container->get('config'), null, $this->container) extends CMSApplication {
             public function close($code = 0)
             {
                 return $code;
@@ -231,16 +232,12 @@ abstract class UnitTestCase extends TestCase
 
         PluginHelper::importPlugin('system', null, true, $this->getDispatcher());
         PluginHelper::importPlugin('behaviour', null, true, $this->getDispatcher());
-        // Trigger the onAfterInitialise event.
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /** @disregard */
-            $this->app->triggerEvent('onAfterInitialise');
-        } else {
-            $this->getDispatcher()->dispatch(
-                'onAfterInitialise',
-                new AfterInitialiseEvent('onAfterInitialise', ['subject' => $this->app])
-            );
-        }
+
+        $this->getDispatcher()->dispatch(
+            'onAfterInitialise',
+            new AfterInitialiseEvent('onAfterInitialise', ['subject' => $this->app])
+        );
+
         $this->clearMessageQueue();
 
         error_reporting(E_ALL & ~E_DEPRECATED);
@@ -264,8 +261,19 @@ abstract class UnitTestCase extends TestCase
         }
     }
 
+    /**
+     * Boots the component with the given name.
+     *
+     * @param   string  $component  The component to boot.
+     * @param   string  $model  The model to create.
+     * @param   string  $client  The Joomla client site/administrator
+     * @param   array $config;
+     * @return  ModelInterface
+     *
+     * @since   4.0.0
+     */
 
-    public function getModel($component, $model, $client = 'Administrator', array $config = ['ignore_request' => true])
+    public function getModel(string $component, string $model, string $client = 'Administrator', array $config = ['ignore_request' => true]): ModelInterface
     {
 
         $mvcFactory    = $this->app->bootComponent($component)->getMVCFactory();
@@ -275,7 +283,7 @@ abstract class UnitTestCase extends TestCase
         return $modelInstance;
     }
 
-    protected function getController($component, $name, $client = 'Administrator')
+    protected function getController(string $component, string $name, string $client = 'Administrator')
     {
         $controller =  $this->app->bootComponent($component)->getMVCFactory()->createController(
             $name,
@@ -308,7 +316,7 @@ abstract class UnitTestCase extends TestCase
         $queue = $this->app->getMessageQueue();
 
         if ($type) {
-            $typed = array_filter($queue, fn ($item) => $item['type'] == $type);
+            $typed = array_filter($queue, fn($item) => $item['type'] == $type);
             $typed = array_column($typed, 'message');
 
             return $typed;
@@ -323,10 +331,10 @@ abstract class UnitTestCase extends TestCase
     }
 
 
-    protected function enableBlc($enabled)
+    protected function enableBlc(bool $enabled)
     {
         $protectedMethod = (
-            function ($enabled = true) {
+            function (bool $enabled) {
                 static::$components['com_blc']->enabled = $enabled;
             }
         );
@@ -385,7 +393,7 @@ abstract class UnitTestCase extends TestCase
             'item' => $mock,
         ];
         $plugin   = $this->bootPlugin();
-        $event    = new Event\BlcEvent('onBlcCheckerRequest', $arguments);
+        $event    = new Event\BlcCheckerRequestEvent('onBlcCheckerRequest', $arguments);
         $plugin->onBlcCheckerRequest($event);
     }
 
@@ -1087,7 +1095,7 @@ abstract class UnitTestCase extends TestCase
 
         $itemString = (string)  preg_replace_callback(
             '#phpunit.(text|jpg|png|invalid)#',
-            fn ($m) => 'phpunit-' . uniqid() . '.200.' . $m[1],
+            fn($m) => 'phpunit-' . uniqid() . '.200.' . $m[1],
             $itemString
         );
 
@@ -1106,7 +1114,7 @@ abstract class UnitTestCase extends TestCase
         $url_regexp =  '#(?:https?://[^" {}>\']+)#';
         preg_match_all($url_regexp, $itemString, $m);
 
-        $links = array_map(fn ($e) => rtrim(stripslashes($e), '\\'), $m[0]);
+        $links = array_map(fn($e) => rtrim(stripslashes($e), '\\'), $m[0]);
 
         $links = array_filter(array_unique($links));
         return ['itemString' => $itemString, 'link' => $links, 'anchors' => $anchors];
@@ -1232,12 +1240,8 @@ abstract class UnitTestCase extends TestCase
 
 
 
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onExtensionAfterSave', $arguments);
-        } else {
-            $event     = new Model\AfterSaveEvent('onExtensionAfterSave', $arguments);
-        }
+        $event     = new Model\AfterSaveEvent('onExtensionAfterSave', $arguments);
+
         $this->clearMessageQueue();
         $this->getDispatcher()->dispatch('onExtensionAfterSave', $event);
         $this->assertMessageQueue('info', false);
@@ -1272,12 +1276,7 @@ abstract class UnitTestCase extends TestCase
             'data'    => [],
         ];
 
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onContentAfterSave', $arguments);
-        } else {
-            $event     = new Model\AfterSaveEvent('onContentAfterSave', $arguments);
-        }
+        $event     = new Model\AfterSaveEvent('onContentAfterSave', $arguments);
 
         $this->getDispatcher()->dispatch('onContentAfterSave', $event);
         $messagePart = "{$this->context} {$table->id} action: onsave";
@@ -1297,12 +1296,9 @@ abstract class UnitTestCase extends TestCase
             'value'   => 1,
         ];
 
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onContentChangeState', $arguments);
-        } else {
-            $event     = new Model\AfterChangeStateEvent('onContentChangeState', $arguments);
-        }
+
+        $event     = new Model\AfterChangeStateEvent('onContentChangeState', $arguments);
+
         $this->getDispatcher()->dispatch('onContentChangeState', $event);
         //change state does a ondelete
         $messagePart = "{$this->context} {$table->id} action: ondelete";
@@ -1323,12 +1319,9 @@ abstract class UnitTestCase extends TestCase
             'data'    => [],
         ];
 
-        if (version_compare(JVERSION, '5.0', '<')) {
-            /* this is close to the behavior if triggerEvent J4 */
-            $event     = new \Joomla\Event\Event('onContentAfterDelete', $arguments);
-        } else {
-            $event     = new Model\AfterDeleteEvent('onContentAfterDelete', $arguments);
-        }
+
+        $event     = new Model\AfterDeleteEvent('onContentAfterDelete', $arguments);
+
         $this->getDispatcher()->dispatch('onContentAfterDelete', $event);
 
         $messagePart = "{$this->context} {$table->id} action: ondelete";
@@ -1364,7 +1357,7 @@ abstract class UnitTestCase extends TestCase
             }
             return $item;
         }, $data);
-        $data = array_filter($data, fn ($item) => !\is_null($item));
+        $data = array_filter($data, fn($item) => !\is_null($item));
 
 
         $table->bind($data);
@@ -1454,14 +1447,14 @@ abstract class UnitTestCase extends TestCase
             $moduleInstance = $className::getInstance();
         }
 
-        $objectHash1 = spl_object_hash($moduleInstance);
+        $objectHash1 = spl_object_id($moduleInstance);
         unset($moduleInstance);
         $moduleInstance = $className::getInstance();
-        $objectHash2    = spl_object_hash($moduleInstance);
+        $objectHash2    = spl_object_id($moduleInstance);
         $this->assertSame($objectHash1, $objectHash2);
         unset($moduleInstance);
         $moduleInstance = $className::getInstance(false);
-        $objectHash2    = spl_object_hash($moduleInstance);
+        $objectHash2    = spl_object_id($moduleInstance);
         $this->assertNotSame($objectHash1, $objectHash2);
     }
 

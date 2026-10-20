@@ -21,7 +21,7 @@ namespace Blc\Component\Blc\Administrator\Blc;
 
 use Blc\Component\Blc\Administrator\Checker\BlcCheckerHttpBase;
 use Blc\Component\Blc\Administrator\Checker\BlcCheckerIgnoreRedirect;
-use Blc\Component\Blc\Administrator\Event\BlcEvent;
+use Blc\Component\Blc\Administrator\Event\BlcCheckerRequestEvent;
 use Blc\Component\Blc\Administrator\Helper\UrlHelper;
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface;
 use Blc\Component\Blc\Administrator\Table\LinkTable;
@@ -34,11 +34,46 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 class BlcCheckLink extends BlcModule implements BlcCheckerInterface
 {
+    /**
+     * Registered checkers.
+     *
+     * @var  array<string, \stdClass>
+     */
     protected $checkers = [];
+
+    /**
+     * Current link item being checked.
+     *
+     * @var  LinkTable|null
+     */
     protected $linkItem = null;
+
+    /**
+     * Internal throttle (seconds) between requests to the same host.
+     *
+     * @var  int
+     */
     protected $internalThrottle;
+
+    /**
+     * External throttle (seconds) between requests to external hosts.
+     *
+     * @var  int
+     */
     protected $externalThrottle;
+
+    /**
+     * Whether to sleep according to throttle when running in CLI.
+     *
+     * @var  bool
+     */
     protected $sleepThrottle = false;
+
+    /**
+     * Transient manager instance for caching transient data.
+     *
+     * @var  BlcTransientManager|null
+     */
     protected $transientManager;
 
     protected function init(): void
@@ -55,8 +90,8 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
         //TODO hoe de database netjes
 
         $this->transientManager =  BlcTransientManager::getInstance();
-        $this->internalThrottle = $this->componentConfig->get('throttle_internal', 1);
-        $this->externalThrottle = $this->componentConfig->get('throttle_external', 15);
+        $this->internalThrottle = (int)$this->componentConfig->get('throttle_internal', 1);
+        $this->externalThrottle = (int)$this->componentConfig->get('throttle_external', 15);
 
         if ($app->isClient('cli')) {
             $this->sleepThrottle = (bool)$this->componentConfig->get('throttle_cli', false);
@@ -76,7 +111,7 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
         $arguments              = [
             'item' => $this,
         ];
-        $event = new BlcEvent('onBlcCheckerRequest', $arguments);
+        $event = new BlcCheckerRequestEvent('onBlcCheckerRequest', $arguments);
         $app->getDispatcher()->dispatch('onBlcCheckerRequest', $event); //@phpstan-ignore method.deprecatedInterface
     }
 
@@ -92,13 +127,13 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
 
     protected function sortCheckers()
     {
-        uasort($this->checkers, fn ($a, $b) => $a->priority <=> $b->priority);
+        uasort($this->checkers, fn($a, $b) => $a->priority <=> $b->priority);
     }
     /**
      * @since 25.44.7314
      */
 
-    public function unRegisterChecker($class)
+    public function unRegisterChecker(string $class)
     {
         unset($this->checkers[$class]);
         $this->logCheckers();
@@ -225,12 +260,12 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
 
         if (
             ($linkItem->final_url == $linkItem->url)
-
-            && $linkItem->http_code >= 200
-            && $linkItem->http_code < 300
+            && $linkItem->http_code < 400
         ) {
+
             $linkItem->redirect_count = 0;
         }
+
         $ignoreRedirectChecker = BlcCheckerIgnoreRedirect::getInstance();
         if (self::BLC_CHECK_TRUE == $ignoreRedirectChecker->canCheckLink($linkItem)) {
             $ignoreRedirectChecker->checkLink($linkItem);
@@ -284,14 +319,22 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
 
             return;
         }
+        //Remember the origian host to check wether of not we did convert to Punycode
 
-        $host     = UrlHelper::hostToPunycode($parsedItem->getHost() ?? '');
+        $currentHost = $parsedItem->getHost() ?? '';
+        $didPunyCode = false;
+
+
 
         $throttle = $linkItem->isInternal() ? $this->internalThrottle : $this->externalThrottle;
 
 
-        if ($host) {
-            $parsedItem->setHost($host);
+        if ($currentHost) {
+            $host     = UrlHelper::hostToPunycode($currentHost);
+            if ($host !== $currentHost) {
+                $parsedItem->setHost($host);
+                $didPunyCode = true;
+            }
             //this is a bit inconsistent. if throttle is zero skip throttling. Otherwise use the possible old value store with the transinet.
             //usually the throttle values do not change a lot and this maxes testing a bit easier.
             if ($throttle && $this->transientManager->get($host)) {
@@ -310,6 +353,8 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
                     return;
                 }
             }
+        } else {
+            $host = '';
         }
 
         $hasEncodeFix = UrlHelper::urlencodeFixParts($parsedItem);
@@ -389,30 +434,30 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
         }
 
 
-        /**
-         * @since 24.44.6882
-         * Ignore redirect if the final url equals the orignal one. This happens with WAF redirects
-         * this is done here so we can add a checker that removes unwanted query parameters after a CURL check.
-         **/
         $linkItem->final_url ??= $linkItem->url;
+
+
+        /**
+         * @since 24.44.6882 / adjusted 26.54.8538
+         * Ignore redirect if the final url equals the orignal one. This happens with WAF redirects
+         * this is done here (and not in the curl checker)so we can add a checker that removes unwanted query parameters after a CURL check.
+         **/
         if (
             ($linkItem->final_url == $linkItem->url)
-            && $linkItem->redirect_count > 0
-            && $linkItem->http_code >= 200
-            && $linkItem->http_code < 300
+            && $linkItem->http_code < 400
         ) {
             $linkItem->redirect_count = 0;
+            $linkItem->final_url = '';
         }
 
 
-
-
-
-        if ($linkItem->final_url === '') {
+        //do not convert to UTF8 if the original url was not
+        if ($linkItem->final_url === '' && $didPunyCode) {
             //  if (strpos($linkItem->url, UrlHelper::PUNYCODE_PREFIX) !== false) {
             $fromPunnyCode = UrlHelper::urlToUTF8($linkItem->url);
 
             if ($fromPunnyCode !== $linkItem->url) {
+
                 $linkItem->final_url      = $fromPunnyCode;
                 $linkItem->redirect_count = 1;
             }
@@ -561,6 +606,8 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
             $warning_reason           = Text::_('COM_BLC_MESSAGE_LINK_STATUS_FALSE_POSITIVE') . ' ' . Text::_('COM_BLC_MESSAGE_LINK_STATUS_403_INTERNAL');
         }
 
+
+
         if ($broken && str_contains($linkItem->final_url, 'myracloud-blocked')) {
             $suspected_false_positive = true;
             $warning_reason           = Text::_('COM_BLC_MESSAGE_LINK_STATUS_403_WAF');
@@ -569,16 +616,19 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
         }
 
 
-
-        if ($broken && ($linkItem->log['Last Headers']['server'] ?? '') == 'cloudflare') {
+        if (($linkItem->log['Last Headers']['server'] ?? '') == 'cloudflare') {
             if ($http_code == 403) {
                 $suspected_false_positive = true;
                 $warning_reason           = Text::_('COM_BLC_MESSAGE_LINK_STATUS_403_WAF');
                 $http_code                = self::BLC_DNS_WAF_CODE;
             }
+            // cloudflare returns a 429 in some situations.   26.54.8538
+            if ($http_code == 429) {
+                $suspected_false_positive = true;
+                $warning_reason           = Text::_('COM_BLC_MESSAGE_LINK_STATUS_429_WAF');
+                $http_code                = self::BLC_DNS_WAF_CODE;
+            }
         }
-
-
         if (\in_array($http_code, self::CLOUDFLAREHTTPCODES)) {
             $maybe_temporary_error = true;
             $warning_reason        = Text::sprintf('COM_BLC_MESSAGE_LINK_STATUS_CLOUDFLAREHTTPCODES', $http_code);

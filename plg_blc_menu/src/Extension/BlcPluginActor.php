@@ -40,27 +40,21 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     use BlcExtractTrait;
 
     private const HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-blc-menu';
-    /**
-     * Add the canonical uri to the head.
-     *
-     * @return  void
-     *
-     * @since   3.5
-     */
+   
     protected $autoloadLanguage = true;
     protected $catids           = [];
     protected string $context   = 'com_menus.item';
     private $replacedUrls       = [];
-    protected $primary          = 'id';
+    protected $primary          = 'id'; 
+    
+    /**
+     *  @var \Joomla\Registry\Registry
+     */ 
     protected $componentConfig;
     protected $allowLegacyListeners = false;
     public function __construct(array $config = [])
     {
-        if (version_compare(JVERSION, '5.3', '>=')) {
-            parent::__construct($config);
-        } else {
-            parent::__construct(Factory::getApplication()->getDispatcher(), $config);
-        }
+        parent::__construct($config);
 
         $this->componentConfig = ComponentHelper::getParams('com_blc');
         $this->setRecheck();
@@ -74,37 +68,9 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
             'onBlcExtensionAfterSave' => 'onBlcExtensionAfterSave',
         ];
     }
-    /**
-     * Loads the plugin language file
-     *
-     * @param   string  $extension  The extension for which a language file should be loaded
-     * @param   string  $basePath   The basepath to use
-     *
-     * @return  boolean  True, if the file has successfully loaded.
-     *
-     * @since   1.5
-     */
-    public function loadLanguage($extension = '', $basePath = JPATH_ADMINISTRATOR)
-    {
-
-        if (empty($extension)) {
-            $extension = 'Plg_' . $this->_type . '_' . $this->_name;
-        }
-
-        $extension = strtolower($extension);
-        $lang      = $this->getApplication() ? $this->getApplication()->getLanguage() : Factory::getLanguage();
-
-        // If language already loaded, don't load it again.
-        if ($lang->getPaths($extension)) {
-            return true;
-        }
-
-        return $lang->load($extension, $basePath)
-            || $lang->load($extension, JPATH_PLUGINS . '/' . $this->_type . '/' . $this->_name);
-    }
 
 
-    protected function getContainerTable()
+    protected function getContainerTable() : ?MenuTable
     {
         try {
             $db    = $this->getDatabase();
@@ -114,7 +80,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
                 Text::sprintf('PLG_BLC_GETCONTAINERTABLE_ERROR'),
                 'warning'
             );
-            return false;
+            return null;
         }
 
         return $table;

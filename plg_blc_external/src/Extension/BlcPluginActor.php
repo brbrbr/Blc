@@ -74,11 +74,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
     public function __construct(array $config = [])
     {
-        if (version_compare(JVERSION, '5.3', '>=')) {
-            parent::__construct($config);
-        } else {
-            parent::__construct(Factory::getApplication()->getDispatcher(), $config);
-        }
+        parent::__construct($config);
 
         $this->componentConfig = ComponentHelper::getParams('com_blc');
         $this->setRecheck();
@@ -87,9 +83,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     public static function getSubscribedEvents(): array
     {
         return [
-        'onBlcExtract'            => 'onBlcExtract',
-        'onBlcContainerChanged'   => 'onBlcContainerChanged',
-        'onBlcExtensionAfterSave' => 'onBlcExtensionAfterSave',
+            'onBlcExtract'            => 'onBlcExtract',
+            'onBlcContainerChanged'   => 'onBlcContainerChanged',
+            'onBlcExtensionAfterSave' => 'onBlcExtensionAfterSave',
         ];
     }
 
@@ -252,8 +248,6 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         } catch (\RuntimeException $e) {
             $this->messageError("External ping - Failed.<br>" . $e->getMessage(), false);
         }
-
-      
     }
 
     /**

@@ -61,6 +61,7 @@ interface BlcCheckerInterface
     public const BLC_FACEBOOK_PAGE_FOUND_HTTP_CODE             = 250;
     public const BLC_STATIC_FOUND_HTTP_CODE                    = 255;
     public const BLC_VALID_FIELD_HTTP_CODE                     = 256;
+    public const BLC_HSTS_HTTP_CODE                   = 301;
     public const BLC_JOOMLA_ITEM_CHANGED                       = 375;
     public const BLC_JOOMLA_ITEM_NOT_FOUND                     = 475;
     public const BLC_INVALID_FIELD_HTTP_CODE                   = 476;
@@ -86,6 +87,9 @@ interface BlcCheckerInterface
     public const BLC_INVALID_URL_HTTP_CODE                     = 618;
     public const BLC_EXCEPTION_HTTP_CODE                       = 619;
     public const BLC_FACEBOOK_GROUPS_FOUND_HTTP_CODE           = 620; //groups require login and can't be checked
+
+    public const BLC_BLOCKED_IP_CODE                           = 621;
+    public const BLC_EXTERNAL_CHECKER_FAILED                   = 650;
 
     //this one is not used as http code but as string for the link_text field.
 
@@ -169,7 +173,7 @@ interface BlcCheckerInterface
      * @var LinkTable $linkItem
      * @var array|object $config
      *
-     * @return array updated results
+     * @return void
      */
     public function checkLink(LinkTable &$linkItem): void;
 }

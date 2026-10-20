@@ -279,7 +279,7 @@ class LinkModel extends BaseDatabaseModel
         }
         try {
             $db->setQuery($query)->execute();
-        } catch (\MySQLException $e) {
+        } catch (\RuntimeException $e) {
             return $e->getMessage(); //@codeCoverageIgnore
         }
 

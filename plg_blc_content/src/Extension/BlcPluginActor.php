@@ -54,7 +54,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     protected string $context = 'com_content.article';
     private $replacedUrls     = [];
 
-    protected $canSetAltFields = [
+    protected array $canSetAltFields = [
         'fulltext'                            => BlcSetAltInterface::BLC_REPLACE_ALT_PARSER,
         'fulltext.' . PARSE_STRINGS::ALT_TYPE => BlcSetAltInterface::BLC_REPLACE_ALT_PARSER,
         'introtext'                           => BlcSetAltInterface::BLC_REPLACE_ALT_PARSER,
@@ -68,12 +68,8 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
     public function __construct(array $config = [])
     {
-        if (version_compare(JVERSION, '5.3', '>=')) {
-            parent::__construct($config);
-        } else {
-            parent::__construct(Factory::getApplication()->getDispatcher(), $config);
-        }
 
+        parent::__construct($config);
         $this->componentConfig = ComponentHelper::getParams('com_blc');
         $this->__cftConstruct();
     }

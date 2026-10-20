@@ -292,7 +292,7 @@ class LinkTable extends BlcTable implements \Stringable
 
     protected function initInternal(): void
     {
-
+        $path = '';
         if ($this->internal_url) {
             $url = $this->internal_url;
         } else {

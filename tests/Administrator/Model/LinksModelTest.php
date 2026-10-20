@@ -16,6 +16,7 @@ use Blc\Component\Blc\Administrator\Event\BlcExtractEvent;
 use Blc\Component\Blc\Administrator\Interface\BlcExtractInterface;
 use Blc\Component\Blc\Administrator\Model\LinksModel;
 use Blc\Tests\UnitTestCase;
+use Joomla\CMS\MVC\Model\ModelInterface;
 use PHPUnit\Framework\Attributes;
 
 /**
@@ -37,7 +38,20 @@ class LinksModelTest extends UnitTestCase
         parent::setUp();
         $this->model = $this->getModel();
     }
-    public function getModel($component = 'com_blc', $model = 'links', $client = 'Administrator', array $config = ['ignore_request' => true])
+
+    /**
+     * Boots the component with the given name.
+     *
+     * @param   string  $component  The component to boot.
+     * @param   string  $model  The model to create.
+     * @param   string  $client  The Joomla client site/administrator
+     * @param   array $config;
+     * @return  ModelInterface
+     *
+     * @since   4.0.0
+     */
+
+    public function getModel(string $component = 'com_blc', string $model = 'links', string $client = 'Administrator', array $config = ['ignore_request' => true]): ModelInterface
     {
         parent::getModel('com_content', 'article', $client, $config);
         return parent::getModel($component, $model, $client, $config);

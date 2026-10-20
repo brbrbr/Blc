@@ -42,7 +42,7 @@ class PlgBlcProviderTest extends UnitTestCase
 
     //facebook is really unpredictable. So not a real test on 'correct' codes but just on expeded codes inlcuding fault
     //the response should  not contain 'normal' codes like 301 and 404 when the  facebook page plugin checker is active
-    private $possibleCodes      = [200, HTTPCODES::BLC_FACEBOOK_PAGE_FOUND_HTTP_CODE, HTTPCODES::BLC_FACEBOOK_GROUPS_FOUND_HTTP_CODE];
+    private $possibleCodes      = [200, HTTPCODES::BLC_FACEBOOK_PAGE_FOUND_HTTP_CODE, HTTPCODES::BLC_FACEBOOK_GROUPS_FOUND_HTTP_CODE, HTTPCODES::BLC_FACEBOOK_PAGE_NOT_FOUND_HTTP_CODE];
     private $possibleErrorCodes = [HTTPCODES::BLC_YOUTUBE_NOT_FOUND, HTTPCODES::BLC_YOUTUBE_EMPTY, HTTPCODES::BLC_YOUTUBE_PRIVATE];
 
 
@@ -162,6 +162,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $canCheck = $checker->canCheckLink($link);
         $this->assertSame(HTTPCODES::BLC_CHECK_FALSE, $canCheck);
     }
+    /**
+     * @param string $url
+     * 
+     */
 
     #[Attributes\DataProvider('checkLinkProvider')]
     public function testCanCheck($url)
@@ -171,7 +175,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $canCheck = $checker->canCheckLink($linkItem);
         $this->assertSame(HTTPCODES::BLC_CHECK_TRUE, $canCheck);
     }
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkLinkProvider')]
     public function testCheckLink($url)
     {
@@ -180,7 +187,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $checker->checkLink($linkItem);
         $this->assertSame(200, $linkItem->http_code);
     }
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkBrokenLinkProvider')]
     public function testBrokenCheckLinkEmbedOnly($url)
     {
@@ -190,7 +200,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $checker->checkLink($linkItem);
         $this->assertSame(400, $linkItem->http_code);
     }
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkBrokenLinkProvider')]
     public function testBrokenCheckLinkEmbedContinue($url)
     {
@@ -202,7 +215,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $this->assertSame(0, $linkItem->http_code);
     }
 
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkLinkProvider')]
     public function testBlcCheckLink($url)
     {
@@ -213,7 +229,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $this->assertSame(200, $linkItem->http_code);
         $this->assertSame(HTTPCODES::BLC_BROKEN_FALSE, $linkItem->broken);
     }
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkBrokenLinkProvider')]
     public function testBrokenBlcCheckLinkOnly($url)
     {
@@ -228,7 +247,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $this->assertSame(400, $linkItem->http_code);
         $this->assertSame(HTTPCODES::BLC_BROKEN_TRUE, $linkItem->broken);
         $this->assertContains(OEmbedChecker::class, $linkItem->log);
-    }
+    }   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkBrokenLinkProvider')]
     public function testBrokenBlcCheckLinkContinue($url)
     {
@@ -237,7 +259,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $plugin->params->set('embed', 0);
         $this->checkLinkWrapped($linkItem);
         $this->assertNotSame(400, $linkItem->http_code);
-    }
+    }   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkYoutubeLinkProvider')]
     public function testCanCheckyoutubeApi($url)
     {
@@ -246,7 +271,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $canCheck = $checker->canCheckLink($linkItem);
         $this->assertSame(HTTPCODES::BLC_CHECK_TRUE, $canCheck);
     }
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkYoutubeLinkProvider')]
     public function testCannotCheckyoutubeApi($url)
     {
@@ -260,7 +288,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $this->assertSame(HTTPCODES::BLC_CHECK_FALSE, $canCheck);
     }
 
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkYoutubeLinkProvider')]
     public function testBlcCheckLinkyoutubeapi($url)
     {
@@ -276,7 +307,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $this->assertSame(200, $linkItem->http_code);
         $this->assertContains($checker::class, $linkItem->log);
     }
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkYoutubeLinkProvider')]
     public function testBlcCheckLinkYoutubeNoapiKey($url)
     {
@@ -288,7 +322,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $this->assertSame(HTTPCODES::BLC_CHECK_FALSE, $canCheck);
     }
 
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkFacebookLinkProvider')]
     public function testBlcCheckLinkFacebook($url)
     {
@@ -298,7 +335,7 @@ class PlgBlcProviderTest extends UnitTestCase
         $plugin->params->set('facebook', 1);
         $this->checkLinkWrapped($linkItem);
 
-        $this->assertContains($linkItem->http_code, $this->possibleCodes, $linkItem->log['Response']);
+        $this->assertContains($linkItem->http_code, $this->possibleCodes, "For url $url\n");
         if ($linkItem->http_code < 300) {
             $this->assertSame(HTTPCODES::BLC_BROKEN_FALSE, $linkItem->broken);
         } else {
@@ -308,7 +345,10 @@ class PlgBlcProviderTest extends UnitTestCase
             $this->assertContains(FacebookChecker::class, $linkItem->log);
         }
     }
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkFacebookLinkProvider')]
     public function testCanNotCheckFacebook($url)
     {
@@ -317,6 +357,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $canCheck = $checker->canCheckLink($linkItem);
         $this->assertSame(HTTPCODES::BLC_CHECK_FALSE, $canCheck);
     }
+       /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkFacebookLinkProvider')]
     public function testCanCheckFacebook($url)
     {
@@ -327,6 +371,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $canCheck            = $checker->canCheckLink($linkItem);
         $this->assertSame(HTTPCODES::BLC_CHECK_TRUE, $canCheck);
     }
+       /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkFacebookLinkProvider')]
     public function testCheckLinkFacebook($url)
     {
@@ -339,7 +387,10 @@ class PlgBlcProviderTest extends UnitTestCase
         $this->assertContains($linkItem->http_code, $this->possibleCodes, $linkItem->log['Response']);
     }
 
-
+   /**
+     * @param string $url
+     * 
+     */
     #[Attributes\DataProvider('checkYoutubeErrorLinkProvider')]
     public function testCanReportYoutubeApiErrorLinks($url)
     {
