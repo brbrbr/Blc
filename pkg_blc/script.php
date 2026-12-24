@@ -30,26 +30,26 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
-return new class () implements ServiceProviderInterface {
+return new class() implements ServiceProviderInterface {
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-            new class () implements InstallerScriptInterface {
+            new class() implements InstallerScriptInterface {
                 /**
                  * Minimum  Joomla version to check
                  *
                  * @var    string
                  * @since  4.0.0
                  */
-                private string $minimumJoomlaVersion = '5.4';
+                private string $minimumJoomlaVersion = '6.2';
                 /**
                  * Minimum  PHP version to check
                  *
                  * @var    string
                  * @since  4.0.0
                  */
-                private $minimumPHPVersion = '8.3';
+                private $minimumPHPVersion = '8.4';
                 /**
                  * Minimum  MariaDB  version to check
                  *
@@ -195,7 +195,7 @@ return new class () implements ServiceProviderInterface {
                     $this->db  = Factory::getContainer()->get(DatabaseInterface::class);
                 }
 
-                public function preflight($type, $adapter): bool
+                  public function preflight(string $type, InstallerAdapter $adapter): bool
                 {
                     if ($type == 'uninstall') {
                         return true;
@@ -275,10 +275,10 @@ return new class () implements ServiceProviderInterface {
                             'jerror'
                         );
                         return false;
+                    } else {
+
+                        return true;
                     }
-
-                    return true;
-
                 }
 
                 public function postflight($type, InstallerAdapter $adapter): bool

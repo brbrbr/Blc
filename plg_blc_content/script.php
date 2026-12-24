@@ -26,14 +26,18 @@ use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Registry\Registry;
 
-return new class () implements
+
+return new class() implements
     ServiceProviderInterface {
+
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-            new readonly class () implements
+
+            new readonly class() implements
                 InstallerScriptInterface {
+
                 private CMSApplicationInterface $app;
                 private DatabaseInterface $db;
 
@@ -85,46 +89,6 @@ return new class () implements
                 }
                 public function postflight(string $type, InstallerAdapter $adapter): bool
                 {
-                    $oldPlugin = 'cfcontent';
-                    try {
-                        if (PluginHelper::isEnabled('blc', $oldPlugin)) {
-                            $this->app->enqueueMessage(
-                                Text::_('PLG_BLC_PLUGIN_CONTENT_HAS_FIELDS'),
-                                'warning'
-                            );
-                            $currentParams = new Registry(PluginHelper::getPlugin('blc', $adapter->element)->params ?? '');
-                            if ($currentParams->exists('cf')) {
-                                //already migrated
-                                return true;
-                            }
-                            $migrateParams = new Registry(PluginHelper::getPlugin('blc', $oldPlugin)->params ?? '');
-                            $currentParams->set('enablecf', 1);
-                            $currentParams->set('cf', $migrateParams->toObject()); //migrating everything. Redudant params are cleared whenever the plugin is edited
-                            $query = $this->db->getquery(true);
-                            $query->update($this->db->quoteName('#__extensions'))
-                                ->set($this->db->quoteName('params') . ' = ' . $this->db->quote($currentParams->toString()))
-                                ->where($this->db->quoteName('type') . ' = ' . $this->db->quote('plugin'))
-                                ->where($this->db->quoteName('folder') . ' = ' . $this->db->quote($adapter->group))
-                                ->where($this->db->quoteName('element') . ' = ' . $this->db->quote($adapter->element));
-                            $this->db->setQuery($query)->execute();
-
-                            $query = $this->db->getquery(true);
-                            $query->update($this->db->quoteName('#__extensions'))
-                                ->set($this->db->quoteName('enabled') . ' = 0')
-                                ->where($this->db->quoteName('type') . ' = ' . $this->db->quote('plugin'))
-                                ->where($this->db->quoteName('folder') . ' = ' . $this->db->quote($adapter->group))
-                                ->where($this->db->quoteName('element') . ' = ' . $this->db->quote($oldPlugin));
-                            $this->db->setQuery($query)->execute();
-
-                            $mvcFactory = $this->app->bootComponent('com_blc')->getMVCFactory();
-                            $model      = $mvcFactory->createModel('Link', 'Administrator');
-                            $model->trashit('delete', 'synch', $adapter->element);
-                            $model->trashit('delete', 'synch', $oldPlugin);
-                        }
-                    } catch (\Error) {
-                    }
-
-
                     return true;
                 }
             }

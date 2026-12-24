@@ -26,26 +26,26 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
-return new class () implements ServiceProviderInterface {
+return new class() implements ServiceProviderInterface {
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-            new class () implements InstallerScriptInterface {
+            new class() implements InstallerScriptInterface {
                 /**
                  * Minimum  Joomla version to check
                  *
                  * @var    string
-                 * @since  4.0.0
+                 * @since  26.54.8799
                  */
-                private string $minimumJoomlaVersion = '5.4';
+                private string $minimumJoomlaVersion = '6.2';
                 /**
                  * Minimum  PHP version to check
                  *
                  * @var    string
-                 * @since  24.44.6991
+                 * @since  26.54.8799
                  */
-                private $minimumPHPVersion = '8.3';
+                private $minimumPHPVersion = '8.4';
                 /**
                  * Minimum  MariaDB  version to check
                  *
@@ -70,7 +70,7 @@ return new class () implements ServiceProviderInterface {
                     $this->db  = Factory::getContainer()->get(DatabaseInterface::class);
                 }
 
-                public function preflight($type, $adapter): bool
+                 public function preflight(string $type, InstallerAdapter $adapter): bool
                 {
                     if ($type == 'uninstall') {
                         return true;
@@ -168,13 +168,8 @@ return new class () implements ServiceProviderInterface {
                 }
 
                 /**
-                 * Delete files that should not exist
-                 * If set to true, will not actually delete files, but just report their status for use in CLI
-                 * @param bool  $dryRun
-                 *
-                 * @return  array<string, array<string>>
-                 * @since  24.44.6991
-                 *
+                 * @param InstallerAdapter  $adapter
+                 * @return  bool
                  */
 
                 public function uninstall(InstallerAdapter $adapter): bool
