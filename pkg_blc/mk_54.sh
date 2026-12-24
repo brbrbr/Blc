@@ -5,7 +5,7 @@ rel="${1:-`php maxrev.php`}"
 
 re='^[0-9]+$'
 date=`date +%Y-%m-%d`
-base="pkg_blc";
+base="pkg_blc.54";
 rel="$relbase.$rel"
 rm -rf /tmp/$rel
 
@@ -16,10 +16,10 @@ git push origin --tags
 svn export file:///var/svn/xmlstuff/projecten/blc/trunk/pkg_blc /tmp/$rel
 
 cd /tmp/$rel/
-cp /var/www/downloads.brokenlinkchecker.dev/plg_blc_content.zip .
-cp /var/www/downloads.brokenlinkchecker.dev/plg_system_blc.zip .
-cp /var/www/downloads.brokenlinkchecker.dev/com_blc.zip .
-cp /var/www/downloads.brokenlinkchecker.dev/mod_blc_admin.zip .
+cp /var/www/downloads.brokenlinkchecker.dev/plg_blc_content.54.zip plg_blc_content.zip
+cp /var/www/downloads.brokenlinkchecker.dev/plg_system_blc.54.zip.plg_system_blc.zip
+cp /var/www/downloads.brokenlinkchecker.dev/com_blc.54.zip com_blc.zip 
+cp /var/www/downloads.brokenlinkchecker.dev/mod_blc_admin.54.zip mod_blc_admin.zip 
 
 
 for f in pkg_blc.xml ; do
