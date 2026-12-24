@@ -1,5 +1,5 @@
 cur=`pwd`
-relbase="26.54"
+relbase="26.62"
 
 rel="${1:-`php maxrev.php`}"
 
