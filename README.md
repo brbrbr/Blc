@@ -1,4 +1,4 @@
-# Broken Link Checker For Jooma 4/5
+# Broken Link Checker For Jooma 6/7
 
 More information on the [Broken Link Website](https://brokenlinkchecker.dev/)
 
