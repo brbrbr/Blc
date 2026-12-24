@@ -17,7 +17,7 @@ svn export file:///var/svn/xmlstuff/projecten/blc/trunk/pkg_blc /tmp/$rel
 
 cd /tmp/$rel/
 cp /var/www/downloads.brokenlinkchecker.dev/plg_blc_content.54.zip plg_blc_content.zip
-cp /var/www/downloads.brokenlinkchecker.dev/plg_system_blc.54.zip.plg_system_blc.zip
+cp /var/www/downloads.brokenlinkchecker.dev/plg_system_blc.54.zip plg_system_blc.zip
 cp /var/www/downloads.brokenlinkchecker.dev/com_blc.54.zip com_blc.zip 
 cp /var/www/downloads.brokenlinkchecker.dev/mod_blc_admin.54.zip mod_blc_admin.zip 
 
