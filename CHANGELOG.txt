@@ -20,7 +20,7 @@
  * L Language
  * N Note
  */
- __DEPLOY_VERSION__
+ 26.54.8790
   ^ shows key(s) if present in the log in the link details page.
   + created checker for google safe browsing
   ^ removed/replaces deprecated getError() 
