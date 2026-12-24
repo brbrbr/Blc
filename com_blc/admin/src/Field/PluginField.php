@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Field;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
@@ -68,7 +67,7 @@ class PluginField extends FilterField
             ->group($db->quoteName('s.plugin_name'))
             ->order($db->quoteName('s.plugin_name') . ' ASC');
 
-        $this->getModel()->addToquery($query, ['plugin','instance']);
+        $this->getModel()->addToquery($query, ['plugin', 'instance']);
 
         return $query;
     }

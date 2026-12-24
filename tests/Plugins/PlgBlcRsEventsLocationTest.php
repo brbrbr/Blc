@@ -44,6 +44,10 @@ class PlgBlcRsEventsLocationTest extends UnitTestCase
         $this->checkPluginEnabled();
     }
 
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
         parent::testBootPluginService();
@@ -114,13 +118,11 @@ class PlgBlcRsEventsLocationTest extends UnitTestCase
 
 
 
-    protected function saveTranslation($table, $context)
+    protected function saveTranslation(object $table, string $context)
     {
         //new PlgBlcModcustomTest();
         $db    = $this->getDatabase();
-        if (! $db->updateObject('#__rseventspro_translations', $table, 'id', false)) {
-            throw new GenericDataException($db->getError(), 500);
-        }
+        $db->updateObject('#__rseventspro_translations', $table, 'id', false);
 
 
 
@@ -141,13 +143,11 @@ class PlgBlcRsEventsLocationTest extends UnitTestCase
         $plugin->onBlcContainerChanged($event);
     }
 
-    protected function saveLocation($table)
+    protected function saveLocation(object $table)
     {
         //new PlgBlcModcustomTest();
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        if (! $db->updateObject('#__rseventspro_locations', $table, 'id', false)) {
-            throw new GenericDataException($db->getError(), 500);
-        }
+        $db->updateObject('#__rseventspro_locations', $table, 'id', false);
 
         $plugin =       $this->importPlugin(element: 'rseventslocation');
 

@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Plugin\System\Blc\CliCommand;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Event\BlcReportEvent;
 use Joomla\CMS\Language\Text;
@@ -56,11 +55,11 @@ class ReportCommand extends AbstractCommand
 
 
         $arguments =
-        [
-            'action' => 'report',
-            'client' => 'CLI',
-            'format' => $print ? 'json' : 'email',
-        ];
+            [
+                'action' => 'report',
+                'client' => 'CLI',
+                'format' => $print ? 'json' : 'email',
+            ];
         $event = new BlcReportEvent('onBlcReport', $arguments);
         $this->getApplication()->getDispatcher()->dispatch('onBlcReport', $event);
         if ($print) {
@@ -119,8 +118,8 @@ class ReportCommand extends AbstractCommand
 
         $this->setHelp(
             Text::sprintf('PLG_SYSTEM_BLC_CMD_REPORT_CONFIGURE_HELP')
-            . "\n\n" .
-            Text::_('PLG_SYSTEM_BLC_CMD_CONFIGURE_HELP')
+                . "\n\n" .
+                Text::_('PLG_SYSTEM_BLC_CMD_CONFIGURE_HELP')
         );
     }
 }

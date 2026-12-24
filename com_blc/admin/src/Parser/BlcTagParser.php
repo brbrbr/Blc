@@ -15,9 +15,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Parser;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 
@@ -197,9 +196,7 @@ abstract class BlcTagParser extends BlcParser
         //If the user didn't specify if $tag is a self-closing tag we try to auto-detect it
         //by checking against a list of known self-closing tags.
         $selfclosing_tags = ['area', 'base', 'basefont', 'br', 'hr', 'input', 'img', 'link', 'meta', 'col', 'param'];
-        if (\is_null($selfclosing)) {
-            $selfclosing = \in_array($tag, $selfclosing_tags);
-        }
+        $selfclosing ??= \in_array($tag, $selfclosing_tags);
 
         //The regexp is different for normal and self-closing tags because I can't figure out
         //how to make a sufficiently robust unified one.

@@ -38,15 +38,13 @@ class BlcTagParserTest extends UnitTestCase
 
     public function testreplaceInSource()
     {
-        $this->expectNotToPerformAssertions(
-            'This code is part of an abstract class and tested in other classes'
-        );
+        //  'This code is part of an abstract class and tested in other classes'
+        $this->expectNotToPerformAssertions();
     }
 
     public function testextractfromSource()
     {
-        $this->expectNotToPerformAssertions(
-            'This code is part of an abstract class and tested in other classes'
-        );
+        //  'This code is part of an abstract class and tested in other classes'
+        $this->expectNotToPerformAssertions();
     }
 }

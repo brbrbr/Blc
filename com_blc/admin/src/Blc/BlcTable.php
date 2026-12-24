@@ -15,9 +15,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Blc;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Table\Table as Table;
@@ -58,6 +57,7 @@ class BlcTable extends Table implements DatabaseAwareInterface
         //this is not needed after PR45165 - currently not in 6.0
         //  if (version_compare(JVERSION, '5.4', '<')) {
         $this->setDatabase($db);
+        $this->setUseExceptions(true); //@phpstan-ignore method.deprecated
         //  }
     }
 
@@ -78,7 +78,7 @@ class BlcTable extends Table implements DatabaseAwareInterface
             // Attempt to store the properties to the database table.
             if (!$this->store()) {
                 //@codeCoverageIgnoreStart
-                throw new \RuntimeException("Store of item {$this->id} in table {$this->_tbl} Failed" . $this->getError());
+                throw new \RuntimeException("Store of item {$this->id} in table {$this->_tbl} Failed");
                 //@codeCoverageIgnoreEnd
             }
             //@codeCoverageIgnoreStart

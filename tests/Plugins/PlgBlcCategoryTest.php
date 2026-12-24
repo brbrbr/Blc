@@ -45,6 +45,10 @@ class PlgBlcCategoryTest extends UnitTestCase
         $this->initApplication();
         $this->checkPluginEnabled();
     }
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
         parent::testBootPluginService();
@@ -100,7 +104,7 @@ class PlgBlcCategoryTest extends UnitTestCase
 
         $protectedMethod = (
             fn ($row) => /** @phpstan-ignore method.notFound */
-        $this->parseContainerFields($row)
+            $this->parseContainerFields($row)
         );
         $protectedMethod->call($plugin, $row);
         $linkItem = $this->assertLinkExists($url);

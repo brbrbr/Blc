@@ -76,7 +76,7 @@ class InstanceTableTest extends UnitTestCase
         ];
 
         $this->table->load($data);
-        $this->table->reset($data);
+        $this->table->reset();
 
         $this->assertSame(get_object_vars($refernenceTable), get_object_vars($this->table));
     }

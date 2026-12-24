@@ -9,9 +9,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Event;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 //for now lets use one event class.
 

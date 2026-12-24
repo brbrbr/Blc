@@ -61,7 +61,7 @@ class BlcCheckerFieldTest extends UnitTestCase
     }
 
     #[Attributes\DataProvider('canCheckLinkProvider')]
-    public function testcanCheckHost($url, $ret)
+    public function testcanCheckHost(string $url, int $ret)
     {
         $checker = $this->bootInstance();
 
@@ -218,7 +218,7 @@ class BlcCheckerFieldTest extends UnitTestCase
         return $urls;
     }
 
-    private function checkUrlsChecker($urls)
+    private function checkUrlsChecker(array $urls)
     {
         $checker = $this->bootInstance();
         foreach ($urls as $urlData) {
@@ -234,7 +234,7 @@ class BlcCheckerFieldTest extends UnitTestCase
         $this->assertMessageQueue();
     }
 
-    public function checkUrlsBlcChecker($urls)
+    public function checkUrlsBlcChecker(array $urls)
     {
 
         $this->setComponentOption('com_blc', 'field_checker', 1);

@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Field;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface as HTTPCODES;
 use Blc\Component\Blc\Administrator\Interface\BlcParserInterface as PARSE_STRINGS;
@@ -95,7 +94,7 @@ class SpecialField extends FilterField
             ->select('SUM(CASE WHEN  
             EXISTS (
                  SELECT 1 FROM ' . $db->quoteName('#__blc_instances', 'i') . ' WHERE i.link_id = a.id AND i.link_text = ' . $db->quote(PARSE_STRINGS::BLC_EMPTY_ALT) .
-                  ')  then 1 else 0 end) AS ' .  $db->quoteName('empty-alt'));
+                ')  then 1 else 0 end) AS ' .  $db->quoteName('empty-alt'));
         $this->getModel()->addToquery($query, ['special']);
 
         return $query;

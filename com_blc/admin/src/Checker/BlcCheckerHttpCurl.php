@@ -15,9 +15,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Checker;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface;
 use Blc\Component\Blc\Administrator\Table\LinkTable;
 use Joomla\Filesystem\Path;
@@ -34,21 +33,25 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
      */
     protected static ?\Blc\Component\Blc\Administrator\Blc\BlcModule $instance = null;
 
-    private ?\CurlHandle  $ch;
+    private ?\CurlHandle  $ch = null;
     private int $redirectCount;
     private $requestLog        = [];
 
     private $responseHeaders       = [];
-
+    /**
+     *  @var bool|resource
+     */
     private $verboseWrapper;
 
     private $verboseOptions = [];
+
+
 
     private function curl_setopt(int $option, mixed $value): bool
     {
 
         $this->verboseOptions[$option] = $value;
-        return \curl_setopt($this->ch, $option, $value);
+        return curl_setopt($this->ch, $option, $value);
     }
     public function getCurlOpts($raw = false): array
     {
@@ -60,12 +63,12 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
         $curlOpts = $constants['curl'] ?? [];
 
 
-        $curlOpts = array_filter($curlOpts, fn($x) => str_starts_with($x, 'CURLINFO_') || str_starts_with($x, 'CURLOPT_'), ARRAY_FILTER_USE_KEY);
+        $curlOpts = array_filter($curlOpts, fn ($x) => str_starts_with($x, 'CURLINFO_') || str_starts_with($x, 'CURLOPT_'), ARRAY_FILTER_USE_KEY);
 
 
         //this might lose some string, those are aliases
         $curlOpts = array_flip($curlOpts);
-        $ret = [];
+        $ret      = [];
         foreach ($this->verboseOptions as $option => $value) {
             $ret[$curlOpts[$option] ?? $option] = $value;
         }
@@ -78,7 +81,7 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
     {
         $this->responseHeaders = [];
         $this->requestLog      = [];
-        $this->verboseOptions = [];
+        $this->verboseOptions  = [];
         $this->ch              = curl_init();
 
         // reset these values as they are per request.
@@ -169,9 +172,9 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
         // Link: http://the-stickman.com/web-development/php-and-curl-disabling-100-continue-header/
         $this->addHeader('Expect:');
     }
-/**
- * @param string $url
- */
+    /**
+     * @param string $url
+     */
     private function setSSL($url)
     {
         if ($this->isSSL($url)) {
@@ -253,7 +256,7 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
         $this->curl_setopt(CURLOPT_URL, $linkItem->toCheck);
         //$this->curl_setopt( CURLOPT_CERTINFO, true);
 
-        //reset range 
+        //reset range
         $this->curl_setopt(CURLOPT_RANGE, null);
 
         if ($this->useHead) {
@@ -400,8 +403,8 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
             !$this->isSSL($linkItem->toCheck)
             && $this->isSSL($info['url'])
         ) {
-            $this->requestLog[] = ">SSL / HSTS Redirect Detected";
-            $http_code = self::BLC_HSTS_HTTP_CODE;
+            $this->requestLog[]   = ">SSL / HSTS Redirect Detected";
+            $http_code            = self::BLC_HSTS_HTTP_CODE;
             $info['redirect_url'] = $info['url'];
         }
 
@@ -413,9 +416,9 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
 
             //handle redirects manually, so we can log them and have more control over them. This is needed for open_basedir and safe_mode
             if (\in_array($http_code, [301, 302, 303, 307])) {
-               
+
                 $next = $info['redirect_url'] ?? $currentHeaders['location'] ?? $info['url'] ?? '';
-              
+
                 if ($next) {
                     $host = parse_url($next, PHP_URL_HOST);
                     //if there is no host something bad happend.
@@ -476,9 +479,9 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
         $linkItem->redirect_count  = $this->redirectCount;
         return;
     }
-/**
- * @param string $content
- */
+    /**
+     * @param string $content
+     */
     private function isValidText(&$content)
     {
         if (!mb_detect_encoding((string) $content, strict: true)) {
@@ -507,8 +510,8 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
         }
     }
     /**
-     * 
-     * 
+     *
+     *
      */
 
     /**
@@ -516,5 +519,7 @@ final class BlcCheckerHttpCurl extends BlcCheckerHttpBase implements BlcCheckerI
      *
      * @throws \Error
      */
-    public function __clone(): void {}
+    public function __clone(): void
+    {
+    }
 }

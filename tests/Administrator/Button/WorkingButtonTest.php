@@ -43,10 +43,10 @@ class WorkingButtonTest extends UnitTestCase
         ];
     }
     #[Attributes\DataProvider('stateProvider')]
-    public function testRender($state, $result)
+    public function testRender(?int $state, string $result)
     {
         $button     = new Button();
-        $n          =   rand(1, 1000);
+        $n          =   random_int(1, 1000);
         $id         = 'testing-' . $n;
         $options    = [
             'task_prefix' => 'links.',

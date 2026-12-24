@@ -52,10 +52,8 @@ class BlcCheckerHttpBaseTest extends UnitTestCase
 
 
         $protectedMethod = (
-            function ($linkItem) {
-                /** @phpstan-ignore method.notFound **/
-                return $this->validateUrl($linkItem);
-            }
+            /** @phpstan-ignore method.notFound **/
+            fn ($linkItem) => $this->validateUrl($linkItem)
         );
 
         $url      = 'https://localhost.projecten.dev/';
@@ -69,10 +67,10 @@ class BlcCheckerHttpBaseTest extends UnitTestCase
         $protectedMethod->call($checker, $linkItem);
         $this->assertSame($linkItem->http_code, HTTPCODES::BLC_BLOCKED_IP_CODE);
 
-          $url      = 'https://dev.projecten.dev/';
+        $url      = 'https://dev.projecten.dev/';
         $linkItem = $this->loadLinkItem($url);
         $protectedMethod->call($checker, $linkItem);
-        $this->assertSame($linkItem->http_code,0);
+        $this->assertSame($linkItem->http_code, 0);
     }
 
     public function testCheckLink()
@@ -90,12 +88,10 @@ class BlcCheckerHttpBaseTest extends UnitTestCase
     {
         $checker  = BlcCheckerHttpBase::getInstance();
 
-        $ip      = '127.0.0.1';
+        $ip              = '127.0.0.1';
         $protectedMethod = (
-            function ($ip) {
-                /** @phpstan-ignore method.notFound **/
-                return $this->is_blocked_ip($ip);
-            }
+            /** @phpstan-ignore method.notFound **/
+            fn ($ip) => $this->is_blocked_ip($ip)
         );
 
         $result = $protectedMethod->call($checker, $ip);

@@ -13,15 +13,13 @@ declare(strict_types=1);
 namespace Blc\Plugin\Blc\Invalid\Extension;
 
 use Blc\Component\Blc\Administrator\Checker\BlcCheckerHttpBase;
-use Blc\Component\Blc\Administrator\Event\BlcEvent;
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface;
 use Blc\Component\Blc\Administrator\Table\LinkTable;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 /**
  *  SefPlus Plugin.
@@ -31,7 +29,7 @@ use Joomla\Event\SubscriberInterface;
 final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcCheckerInterface
 {
     protected $allowLegacyListeners = false;
-    protected $start_time;
+    protected ?float  $start_time   = null;
 
 
     public function __construct(array $config = [])
@@ -47,8 +45,10 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
             'onBlcCheckerRequest' => 'onBlcCheckerRequest',
         ];
     }
-
-    public function onBlcCheckerRequest(BlcEvent $event): void
+    /**
+     * @param \Blc\Component\Blc\Administrator\Event\BlcCheckerRequestEvent $event
+     */
+    public function onBlcCheckerRequest($event): void
     {
         $checker = $event->getItem();
         $checker->registerChecker($this, 5);
@@ -72,6 +72,8 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
      */
     public function checkLink(LinkTable &$linkItem): void
     {
+
+        $this->start_time                 ??= hrtime(true);
         // $linkItem->url is the exact url found
         // $linkItem->toCheck is prepared with urlencoding en punycode changes and might be altered by checkers
         //
@@ -93,9 +95,10 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
             $linkItem->final_url      = $linkItem->url;
         }
 
-        $linkItem->http_code          = $httpCode;
-        $linkItem->broken             =  BlcCheckerHttpBase::getInstance()->isErrorCode($httpCode);
-        $linkItem->mime               = 'text/html';
-        $linkItem->request_duration   = (hrtime(true) - $this->start_time) / 1e+9; //nanoseconds to seconds
+        $linkItem->http_code             = $httpCode;
+        $linkItem->broken                =  BlcCheckerHttpBase::getInstance()->isErrorCode($httpCode);
+        $linkItem->mime                  = 'text/html';
+        $linkItem->request_duration      = (hrtime(true) - $this->start_time) / 1e+9; //nanoseconds to seconds
+        $this->start_time                = null;
     }
 }

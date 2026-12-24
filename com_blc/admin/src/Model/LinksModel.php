@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Model;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcCheckLink;
 use Blc\Component\Blc\Administrator\Blc\BlcMessages;
@@ -85,6 +84,7 @@ class LinksModel extends ListModel
         }
         $this->componentConfig = ComponentHelper::getParams('com_blc');
         parent::__construct($config);
+        $this->setUseExceptions(true); //@phpstan-ignore method.deprecated
     }
 
     /**
@@ -125,7 +125,7 @@ class LinksModel extends ListModel
      *
      * @return void
      *
-     * @throws Exception
+     * @throws \Exception
      */
     protected function populateState($ordering = null, $direction = null)
     {
@@ -198,7 +198,7 @@ class LinksModel extends ListModel
     /**
      * add a query part for the  working filter
      * @param QueryInterface $query
-     * @param array<string> $exolude
+     * @param array<string> $exclude
      * @return void
      * @since 24.44.6378
      */
@@ -609,7 +609,7 @@ class LinksModel extends ListModel
         return $query;
     }
 
-    protected function logListeners($event)
+    protected function logListeners(BlcExtractEvent $event)
     {
         $list           = [];
         $eventName      = $event->getName();
@@ -625,7 +625,7 @@ class LinksModel extends ListModel
         BlcTransientManager::getInstance()->set('lastListeners:' . $eventName, $list, true);
     }
 
-    public function runBlcExtract($maxExtract): BlcExtractEvent
+    public function runBlcExtract(int $maxExtract): BlcExtractEvent
     {
         //assume blc plugin group is loaded
         $arguments =
@@ -765,7 +765,7 @@ class LinksModel extends ListModel
                 $code     = \sprintf('%3s', $link->http_code);
                 $duration = \sprintf('[%1.2f]', $link->request_duration);
                 $url      = $link->toString();
-                // phpcs:disable Generic.Files.LineLength
+
                 $base     = \sprintf("[%d] %s:%3s", $count, $short, $code);
                 $response = [
                     'msgshort' => "<a title=\"{$long}\" href=\"{$link}\" target=\"checked\">$base</a>",
@@ -816,7 +816,7 @@ class LinksModel extends ListModel
             $objectItems = parent::getItems();
 
             if ($objectItems === false) {
-                throw new \RuntimeException($this->getError()); //@phpstan-ignore method.deprecated
+                throw new \RuntimeException("Unable to getItems in getItems"); //@phpstan-ignore method.deprecated
             }
 
             if (\count($objectItems) == 0) {
@@ -829,7 +829,7 @@ class LinksModel extends ListModel
         }
 
         if ($objectItems === false) {
-            throw new \RuntimeException($this->getError()); //@phpstan-ignore method.deprecated
+            throw new \RuntimeException("Unable to getItems in getItems"); //@phpstan-ignore method.deprecated
         }
         $linkTableItems = [];
         $db             = $this->getDatabase();
@@ -857,7 +857,7 @@ class LinksModel extends ListModel
         );
 
         $recheckCount = (int)$this->componentConfig->get('recheck_count', 3);
-        // phpcs:disable Generic.Files.LineLength
+
         return [
             'never'   => $db->quoteName('http_code') . ' IN (' . implode(',', HTTPCODES::UNCHECKEDHTTPCODES) . ')',
             'working' => '(' . implode(" AND ", [
@@ -875,9 +875,6 @@ class LinksModel extends ListModel
                 $db->quoteName('check_count') . "  <  $recheckCount",
             ]) . ')',
         ];
-
-
-        // phpcs:enable Generic.Files.LineLength
     }
 
     /**

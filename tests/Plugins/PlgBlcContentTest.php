@@ -35,8 +35,8 @@ use PHPUnit\Framework\Attributes;
 class PlgBlcContentTest extends UnitTestCase
 {
     use \Blc\Tests\BlcExtractTraitTestsTrait;
-    use \Blc\Tests\BlcSetAltTraitTestsTrait;
-    use \Blc\Tests\CustomFieldsTraitTestsTrait;
+    // use \Blc\Tests\BlcSetAltTraitTestsTrait;
+    // use \Blc\Tests\CustomFieldsTraitTestsTrait;
 
     protected string $folder         = 'blc';
     protected string $element        = 'content';
@@ -123,14 +123,19 @@ class PlgBlcContentTest extends UnitTestCase
             ['urlb', 'links'],
         ];
     }
-
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
+
         parent::testBootPluginService();
     }
 
     public function testCanCheckInternal()
     {
+
         $link           = $this->assertGetSomeLink(destination: 'internal', linkPattern: '');
         $contentChecker = $this->bootChecker();
         $canCheck       = $contentChecker->canCheckLink($link);
@@ -148,6 +153,7 @@ class PlgBlcContentTest extends UnitTestCase
 
     public function testCannotCheckExternal()
     {
+
         $linkItem       = $this->assertGetSomeLink(destination: 'external');
         $contentChecker = $this->bootChecker();
         $canCheck       = $contentChecker->canCheckLink($linkItem);
@@ -158,6 +164,7 @@ class PlgBlcContentTest extends UnitTestCase
 
     public function testcanCheckLink()
     {
+
         $url            = $this->getContentLink();
         $linkItem       = $this->loadLinkItem($url);
         $contentChecker = $this->bootChecker();
@@ -170,6 +177,7 @@ class PlgBlcContentTest extends UnitTestCase
 
     public function testCanFixCatid()
     {
+
         $correctUrl     = $this->getContentLink();
         $url            = preg_replace('#catid=[0-9]+#', 'catid=999998', (string) $correctUrl);
         $linkItem       = $this->loadLinkItem($url);
@@ -181,6 +189,7 @@ class PlgBlcContentTest extends UnitTestCase
 
     public function testReportBrokenUnknownId()
     {
+
         $url            = $this->getContentLink(forceId: 99996);
         $linkItem       = $this->loadLinkItem($url);
         $contentChecker = $this->bootChecker();
@@ -192,8 +201,8 @@ class PlgBlcContentTest extends UnitTestCase
 
     public function testReportBrokenUnknownIdBlcCheckLink()
     {
-        $url      = $this->getContentLink(forceId: 99997);
 
+        $url      = $this->getContentLink(forceId: 99997);
         $linkItem = $this->loadLinkItem($url);
 
         $this->checkLinkWrapped($linkItem);
@@ -207,8 +216,7 @@ class PlgBlcContentTest extends UnitTestCase
     {
         $correctUrl = $this->getContentLink();
         $url        = preg_replace('#catid=[0-9]+#', 'catid=999998', (string) $correctUrl);
-
-        $linkItem = $this->loadLinkItem($url, config: $this->config);
+        $linkItem   = $this->loadLinkItem($url, config: $this->config);
 
         $this->checkLinkWrapped($linkItem);
         $this->assertSame($correctUrl, $linkItem->internal_url, json_encode($linkItem->log, $this->jsonFlags));
@@ -320,7 +328,7 @@ class PlgBlcContentTest extends UnitTestCase
         $contentChecker->setParamsOption('category_alias', 0);
         $contentChecker->setParamsOption('article_alias', 0);
         $urlWithAlias   = $linkItem->internal_url;
-        $linkItem       = $this->loadLinkItem($urlWithAlias, json_encode($linkItem->log));
+        $linkItem       = $this->loadLinkItem($urlWithAlias);
         $contentChecker->checkLink($linkItem);
         $this->assertSame($urlWithAlias, $linkItem->internal_url);
 

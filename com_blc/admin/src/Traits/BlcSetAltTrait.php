@@ -19,9 +19,8 @@ use Blc\Component\Blc\Administrator\Blc\BlcParseController;
 use Blc\Component\Blc\Administrator\Interface\BlcSetAltInterface as ALT_CODES;
 use Blc\Component\Blc\Administrator\Table\LinkTable;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 trait BlcSetAltTrait

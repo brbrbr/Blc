@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin"
+  group="blc"
+  method="upgrade">
+  <name>plg_blc_safe</name>
+  <author>Bram Brambring</author>
+  <creationDate>2024-01-01</creationDate>
+  <copyright>(C) 2024 Bram Brambring</copyright>
+  <license>GNU General Public License version 3 or later</license>
+  <authorEmail>bram@brambring.nlbrokenlinkchecker.dev</authorEmail>
+  <authorUrl>https://brokenlinkchecker.dev/</authorUrl>
+  <version>24.44.dev</version>
+  <description>PLG_BLC_SAFE_XML_DESCRIPTION</description>
+  <namespace path="src">Blc\Plugin\Blc\Safe</namespace>
+  <scriptfile>script.php</scriptfile>
+  <languages folder="language">
+    <language tag="en-GB">en-GB/plg_blc_safe.sys.ini</language>
+    <language tag="nl-NL">nl-NL/plg_blc_safe.sys.ini</language>
+  </languages>
+  <files>
+    <folder plugin="safe">services</folder>
+    <folder>src</folder>
+  </files>
+  <config addfieldprefix="Blc\Component\Blc\Administrator\Field">
+    <fields name="params">
+      <fieldset label="basic"
+        name="basic">
+
+        <field name="google_api_key"
+          type="text"
+          label="Google API key"
+          default=""
+          required="true"
+          description="Google API key used for API-based link checking."/>
+
+       
+        <field name="info"
+          type="Info"
+          tag="p"
+          class="Blc\Plugin\Blc\Safe\Extension\BlcPluginActor"/>
+
+
+      </fieldset>
+    </fields>
+  </config>
+  <updateservers>
+    <server name="brokenlinkchecker.dev"
+      type="collection">https://downloads.brokenlinkchecker.dev/blc.xml</server>
+  </updateservers>
+</extension>

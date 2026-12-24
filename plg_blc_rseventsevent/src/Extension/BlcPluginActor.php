@@ -19,7 +19,6 @@ use Blc\Component\Blc\Administrator\Traits\BlcExtractTrait;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseAwareTrait;
@@ -27,16 +26,16 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 
-// phpcs:enable PSR1.Files.SideEffects
+
 
 final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtractInterface
 {
     use DatabaseAwareTrait;
     use BlcExtractTrait; /* for now. This must move to implementations of blcExtractInterface */
 
+    /** @var   \Joomla\Registry\Registry */
     protected $componentConfig;
     protected $allowLegacyListeners = false;
     protected string $primary       =  'id';
@@ -136,9 +135,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
         if ($update) {
             $db    = $this->getDatabase();
-            if (! $db->updateObject('#__rseventspro_events', $table, 'id', false)) {
-                throw new GenericDataException($db->getError(), 500);
-            }
+            $db->updateObject('#__rseventspro_events', $table, 'id', false);
         }
 
         $translations = $this->getTranslations($table->id);
@@ -169,9 +166,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
                     //rsevents has al kinds of checks and includes that are not handles with class discovery. Which are not relevant to replace the links. So a loadTable->save() will not work
                     //therefor a shortcut
                     $db    = $this->getDatabase();
-                    if (! $db->updateObject('#__rseventspro_translations', $translation, 'id', false)) {
-                        throw new GenericDataException($db->getError(), 500);
-                    }
+                    $db->updateObject('#__rseventspro_translations', $translation, 'id', false);
                     $update = true;
                 }
             }

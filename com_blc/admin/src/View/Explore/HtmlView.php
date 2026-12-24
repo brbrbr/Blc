@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\View\Explore;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;

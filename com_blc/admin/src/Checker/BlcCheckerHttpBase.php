@@ -15,9 +15,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Checker;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcModule;
 use Blc\Component\Blc\Administrator\Helper\BlcHelper;
@@ -69,7 +68,7 @@ class BlcCheckerHttpBase extends BlcModule
      *
      * @var string[]
      */
-    const BLOCKED_IP_RANGES = array(
+    public const BLOCKED_IP_RANGES = [
         // IPv4.
         '0.0.0.0/8',        // "This network".
         '10.0.0.0/8',       // Private.
@@ -97,7 +96,7 @@ class BlcCheckerHttpBase extends BlcModule
         'fc00::/7',         // Unique local.
         'fe80::/10',        // Link-local.
         'ff00::/8',         // Multicast.
-    );
+    ];
 
 
 
@@ -244,7 +243,8 @@ class BlcCheckerHttpBase extends BlcModule
         } else {
             $languageAcceptString = $languageString;
         }
-        $this->acceptLanguage = trim((string) $languageAcceptString, ' -');;
+        $this->acceptLanguage = trim((string) $languageAcceptString, ' -');
+        ;
     }
 
     protected function getSignature(): array
@@ -509,11 +509,11 @@ class BlcCheckerHttpBase extends BlcModule
                 $this->addCookie($value);
 
                 break;
-            /**
-             * this is a bit of a legacy mess
-             * headers is used to replace all headers
-             * addheaders is used to add one or more headers
-             */
+                /**
+                 * this is a bit of a legacy mess
+                 * headers is used to replace all headers
+                 * addheaders is used to add one or more headers
+                 */
             case 'headers':
                 $this->addHeaders($value, true);
                 break;
@@ -540,7 +540,7 @@ class BlcCheckerHttpBase extends BlcModule
             case 'cafile':
                 $this->caFile = false;
 
-                if ($value = $this->validateCaFile($value)) {
+                if ($value = self::validateCaFile($value)) {
                     $this->caFile = $value;
                 }
                 break;
@@ -641,22 +641,22 @@ class BlcCheckerHttpBase extends BlcModule
      */
     protected function ip_in_cidr($ip, $cidr)
     {
-        if (false === strpos($cidr, '/')) {
+        if (!str_contains($cidr, '/')) {
             return false;
         }
 
-        list($subnet, $prefix) = explode('/', $cidr, 2);
+        [$subnet, $prefix] = explode('/', $cidr, 2);
 
         $packed_ip     = @inet_pton($ip);
         $packed_subnet = @inet_pton($subnet);
 
         // Differing lengths mean the two belong to different address families.
-        if (false === $packed_ip || false === $packed_subnet || strlen($packed_ip) !== strlen($packed_subnet)) {
+        if (false === $packed_ip || false === $packed_subnet || \strlen($packed_ip) !== \strlen($packed_subnet)) {
             return false;
         }
 
         $prefix = (int) $prefix;
-        if ($prefix < 0 || $prefix > strlen($packed_ip) * 8) {
+        if ($prefix < 0 || $prefix > \strlen($packed_ip) * 8) {
             return false;
         }
 
@@ -671,7 +671,7 @@ class BlcCheckerHttpBase extends BlcModule
             return true;
         }
 
-        $mask = chr((0xFF << (8 - $remaining_bits)) & 0xFF);
+        $mask = \chr((0xFF << (8 - $remaining_bits)) & 0xFF);
 
         return ($packed_ip[$whole_bytes] & $mask) === ($packed_subnet[$whole_bytes] & $mask);
     }
@@ -789,10 +789,10 @@ class BlcCheckerHttpBase extends BlcModule
         //with an ip pointing to the localhost
         //therefor the .
         $host .= '.';
-        $addresses = array();
+        $addresses = [];
 
         $records = dns_get_record($host, DNS_A | DNS_AAAA);
-        if (is_array($records)) {
+        if (\is_array($records)) {
             foreach ($records as $record) {
                 if (! empty($record['ip'])) {
                     $addresses[] = $record['ip'];
@@ -835,7 +835,7 @@ class BlcCheckerHttpBase extends BlcModule
      */
     public function checkLink(LinkTable &$linkItem): void
     {
-    
+
         $linkItem->http_code = HTTPCODES::BLC_WRONG_CLASS_HTTP_CODE;
         $linkItem->broken    = HTTPCODES::BLC_BROKEN_FALSE;
         $linkItem->log[]     = Text::sprintf('COM_BLC_MESSAGE_LINK_STATUS_BLC_WRONG_CLASS_HTTP_CODE');

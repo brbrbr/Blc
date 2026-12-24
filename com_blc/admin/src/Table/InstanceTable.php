@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Table;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Blc\Component\Blc\Administrator\Blc\BlcTable;
@@ -25,7 +24,7 @@ class InstanceTable extends BlcTable
 {
     //phpcs:disable PSR2.Classes.PropertyDeclaration.Underscore
     protected $_jsonEncode       = ['data'];
-    // phpcs:enable PSR2.Classes.PropertyDeclaration.Underscorecat .
+
     /**
      * @var    int
      * @since  23.11.0

@@ -28,21 +28,16 @@ use Joomla\DI\ServiceProviderInterface;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
-// phpcs:disable PSR12.Classes.AnonClassDeclaration
 return new class () implements
     ServiceProviderInterface {
-    // phpcs:enable PSR12.Classes.AnonClassDeclaration
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-            // phpcs:disable PSR12.Classes.AnonClassDeclaration
-            new class () implements
+            new readonly class () implements
                 InstallerScriptInterface {
-                // phpcs:enable PSR12.Classes.AnonClassDeclaration
-
-                private readonly CMSApplicationInterface $app;
-                private readonly DatabaseInterface $db;
+                private CMSApplicationInterface $app;
+                private DatabaseInterface $db;
 
                 public function __construct()
                 {
@@ -100,10 +95,7 @@ return new class () implements
                         ->set($this->db->quoteName('params') . ' = ' . $this->db->quote(json_encode($params)));
                     $this->db->setQuery($query)->execute();
                     $this->app->enqueueMessage(
-                        // phpcs:disable Generic.Files.LineLength
                         'Brokenlink checker installed. Visit the <a href="index.php?option=com_blc&view=setup">Maintenance page to start</a>',
-                        // phpcs:enable Generic.Files.LineLength
-
                         'success'
                     );
                     return true;

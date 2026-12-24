@@ -109,7 +109,7 @@ class BlcMessagesTest extends UnitTestCase
 
     public function testIdentical()
     {
-    
+
         $msg            = __FUNCTION__;
 
         $this->messages->enqueueMessage($msg, 'error');
@@ -120,17 +120,18 @@ class BlcMessagesTest extends UnitTestCase
 
     public function testDifferentMessage()
     {
-      
+
         $msg            = __FUNCTION__;
         $this->messages->enqueueMessage($msg . ' 1', 'error');
         $this->messages->enqueueMessage($msg . ' 2', 'error');
         $result =  $this->messages->getMessageQueue();
-        $this->assertCount(2, $result, json_encode($result, JSON_PRETTY_PRINT));;
+        $this->assertCount(2, $result, json_encode($result, JSON_PRETTY_PRINT));
+        ;
     }
 
     public function testDifferentType()
     {
-      
+
         $msg            = __FUNCTION__;
         $this->messages->enqueueMessage($msg, 'error');
         $this->messages->enqueueMessage($msg, 'info');
@@ -140,23 +141,25 @@ class BlcMessagesTest extends UnitTestCase
 
     public function testmoveToApplication()
     {
-       
+
         $msg            = __FUNCTION__;
         $this->messages->enqueueMessage($msg, 'error');
         $this->messages->enqueueMessage($msg, 'info');
         $this->messages->moveToApplication($this->getApplication());
+        /** @disregard */
         $result = $this->getApplication()->getMessageQueue(true);
         $this->assertCount(2, $result, json_encode($result, JSON_PRETTY_PRINT));
     }
 
     public function testmoveToApplicationNull()
     {
-       
+
         $msg            = __FUNCTION__;
 
         $this->messages->enqueueMessage($msg, 'error');
         $this->messages->enqueueMessage($msg, 'info');
         $this->messages->moveToApplication();
+        /** @disregard */
         $result = $this->getApplication()->getMessageQueue(true);
         $this->assertCount(2, $result, json_encode($result, JSON_PRETTY_PRINT));
     }

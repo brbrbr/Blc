@@ -56,6 +56,10 @@ class PlgBlcSpPageBuilderTest extends UnitTestCase
         //    $this->assertOnContentChangeState($model); -- not triggered
     }
 
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
         parent::testBootPluginService();

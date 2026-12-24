@@ -15,9 +15,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Parser;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Blc\Component\Blc\Administrator\Interface\BlcParserInterface;
@@ -26,7 +25,7 @@ class AimyvideoParser extends BlcParser implements BlcParserInterface
 {
     protected string $parserName = 'aimyvideo';
 
-    private const AIMYVIDREGEX    = '#\{(YouTube|Vimeo)([^\}]*)\}\s*([^\{]+)\s*\{/\1\}#i';
+    private const string AIMYVIDREGEX    = '#\{(YouTube|Vimeo)([^\}]*)\}\s*([^\{]+)\s*\{/\1\}#i';
 
     public function replaceInSource(string $source, string $oldUrl, string $newUrl): string
     {

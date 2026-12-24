@@ -63,8 +63,9 @@ trait BlcExtractTraitTestsTrait
     #[Attributes\RunInSeparateProcess]
     #[Attributes\Depends('testonBlcExtract')]
     #[Attributes\DataProvider('fieldProvider')]
-    public function testreplaceLink($field, $parser)
+    public function testreplaceLink(string $field, string $parser)
     {
+
         $this->setUser(action: 'core.edit.value', assetKey: 'com_content.field');
         $this->assertReplaceLink($field, $parser);
     }
@@ -77,6 +78,7 @@ trait BlcExtractTraitTestsTrait
     #[Attributes\Depends('testonBlcExtract')]
     public function testreplaceLinkNoContainer()
     {
+
         $this->setUser(action: 'core.edit.value', assetKey: 'com_content.field');
         $plugin = $this->bootPlugin();
         $this->app->bootComponent('com_blc')->getMVCFactory();
@@ -238,7 +240,7 @@ trait BlcExtractTraitTestsTrait
         $protectedMethod->call($plugin, $id);
         $this->assertMessageQueue('warning', false);
     }
-    protected function resetExtracted($id)
+    protected function resetExtracted(int $id)
     {
         $plugin = $this->bootPlugin(assert: false);
         //reset the extracted data

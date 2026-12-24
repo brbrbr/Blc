@@ -10,9 +10,9 @@ declare(strict_types=1);
  * @license    GNU General Public License version 3 or later;
  */
 
-// phpcs:disable PSR1.Files.SideEffects
+
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Plugin\Blc\Hikashop\Extension\BlcPluginActor;
 use Joomla\CMS\Extension\PluginInterface;

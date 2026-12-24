@@ -9,7 +9,7 @@ declare(strict_types=1);
  *
  */
 
-// phpcs:disable PSR1.Files.SideEffects
+
 $files        = glob(__DIR__ . '/../../templates/yootheme/packages/builder/elements/*/element.json');
 
 $skipTypes   = [];
@@ -196,16 +196,12 @@ foreach ($mappedTypes as $type => $mappedType) {
                     //no eentje
                 case 'image-field-alt-no-edit':
                     $addFormField($type, $field, 'n');
-                    if (!isset($current->props->image_alt)) {
-                        $current->props->image_alt = $genAlt($type, '', $field);
-                    }
+                    $current->props->image_alt ??= $genAlt($type, '', $field);
                     $current->props->{$field} = $genImage($type, '', $field);
                     break;
                 case 'image-with-image-alt':
                     $addFormField($type, $field, 'f');
-                    if (!isset($current->props->image)) {
-                        $current->props->image = $genImage($type, '', $field);
-                    }
+                    $current->props->image ??= $genImage($type, '', $field);
                     if ($alt) {
                         $current->props->image_alt = $genAlt($type, '', $field);
                     } else {
@@ -233,9 +229,7 @@ foreach ($mappedTypes as $type => $mappedType) {
 
                     break;
                 case 'link-with-image':
-                    if (!isset($current->props->image)) {
-                        $current->props->image = $genImage($type, '', $field);
-                    }
+                    $current->props->image ??= $genImage($type, '', $field);
                     $current->props->link = $genLink($type, '', $field);
                     $pairs[]              = [$current->props->link, $current->props->image];
                     break;

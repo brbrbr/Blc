@@ -17,11 +17,10 @@ use Blc\Tests\UnitTestCase;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use PHPUnit\Framework\Attributes;
 
-// phpcs:disable PSR1.Files.SideEffects
 if (! \defined('JPATH_COMPONENT')) {
     \define('JPATH_COMPONENT', JPATH_ROOT . '/administrator/components/com_blc');
 }
-// phpcs:enable PSR1.Files.SideEffects
+
 
 /**
  * Test class for SiteStatus plugin

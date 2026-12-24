@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Blc;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Helper\BlcHelper;
 use Joomla\CMS\Factory;
@@ -34,11 +33,11 @@ class BlcMutex extends BlcModule
     public const LOCK_NONE   = 5;
 
     // Database driver constants
-    private const DRIVER_MYSQL    = 'mysql';
-    private const DRIVER_POSTGRES = 'postgresql';
+    private const string DRIVER_MYSQL    = 'mysql';
+    private const string DRIVER_POSTGRES = 'postgresql';
 
     // Lock acquisition results
-    private const LOCK_SUCCESS = 1;
+    private const int LOCK_SUCCESS = 1;
 
     /**
      * @var array<string, bool> Track acquired locks for proper cleanup

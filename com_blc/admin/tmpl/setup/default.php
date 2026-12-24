@@ -9,9 +9,9 @@
  */
 
 // No direct access
-// phpcs:disable PSR1.Files.SideEffects
+
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcTransientManager;
 use Blc\Component\Blc\Administrator\Helper\BlcHelper;
@@ -25,7 +25,7 @@ HTMLHelper::_('bootstrap.tooltip');
 
 
 $params = ComponentHelper::getParams('com_blc');
-// phpcs:disable Generic.Files.LineLength
+
 ?>
 <div class="item_fields">
     <?= $this->get('StatsHtml'); ?>
@@ -51,13 +51,13 @@ if ($mustToken == '') {
     echo   '<p class="btn btn-warning">'  . Text::sprintf('COM_BLC_SETUP_SECURITY_TOKEN', $optionsUrl) . "</p>";
 } else {
     $query =
-    [
-    'option' => 'com_ajax',
-    'plugin' => 'blcExtract',
-    'format' => 'raw',
-    'token'  => $mustToken,
-    'report' => 1,
-    ];
+        [
+            'option' => 'com_ajax',
+            'plugin' => 'blcExtract',
+            'format' => 'raw',
+            'token'  => $mustToken,
+            'report' => 1,
+        ];
 
     ?>
         <div class="list-group">
@@ -65,8 +65,8 @@ if ($mustToken == '') {
                 <a class=" btn btn-primary w-auto" style="min-width:40%" target="_blank" href="<?= Route::link('site', $query, absolute: true); ?>"><?= Text::_('COM_BLC_HTTP_CRON_LINKS_EXTRACT'); ?></a>
             </div>
             <?php
-        $query['plugin'] = 'blcCheck';
-    $checkUrl            = Route::link('site', $query, absolute: true)
+            $query['plugin'] = 'blcCheck';
+    $checkUrl                = Route::link('site', $query, absolute: true)
     ?>
             <div class="list-group-item list-group-item-primary text-center ">
                 <a class=" btn btn-primary m-1 w-auto" style="min-width:40%" target="_blank" href="<?= $checkUrl; ?>"><?= Text::_('COM_BLC_HTTP_CRON_LINKS_CHECK'); ?></a>
@@ -112,7 +112,7 @@ if ($mustToken == '') {
 ?>
         <h3 class="mt-4"><?= Text::_('COM_BLC_SETUP_HEADING_CLI_CRONS'); ?></h3>
         <?php
-    $liveSite = BlcHelper::root();
+$liveSite = BlcHelper::root();
 ?>
         <div class="list-group">
             <h4 class="list-group-item list-group-item-action m-0"><?= Text::_('COM_BLC_SETUP_HEADING_CLI_FOLDER'); ?> </h4>
@@ -144,12 +144,12 @@ echo "{$checkCLI}<br>";
             <div class="list-group-item">
                 <code>
 
-                
-                    php joomla.php blc:purge --type checks #  <?= Text::sprintf('COM_BLC_SETUP_PURGE_CHECKS_DESC', Text::_('COM_BLC_TOOLBAR_RESET_CHECKS_LBL')); ?> <br>
+
+                    php joomla.php blc:purge --type checks # <?= Text::sprintf('COM_BLC_SETUP_PURGE_CHECKS_DESC', Text::_('COM_BLC_TOOLBAR_RESET_CHECKS_LBL')); ?> <br>
                     php joomla.php blc:purge --type extracted # <?= Text::sprintf('COM_BLC_SETUP_PURGE_EXTRACTED_DESC', Text::_('COM_BLC_TOOLBAR_PURGE_EXTRACTED_LBL')); ?><br>
-                    php joomla.php blc:purge --type extracted --plugin &lt;name&gt; #  <?= Text::sprintf('COM_BLC_SETUP_PURGE_EXTRACTED_PLUGIN_DESC', Text::_('COM_BLC_SETUP_PURGE_BUTTON_LBL')); ?><br>
+                    php joomla.php blc:purge --type extracted --plugin &lt;name&gt; # <?= Text::sprintf('COM_BLC_SETUP_PURGE_EXTRACTED_PLUGIN_DESC', Text::_('COM_BLC_SETUP_PURGE_BUTTON_LBL')); ?><br>
                     php joomla.php blc:purge --type links # <?= Text::sprintf('COM_BLC_SETUP_PURGE_LINKS_DESC', Text::_('COM_BLC_TOOLBAR_PURGE_LINKS_LBL')); ?> <br>
-                    php joomla.php blc:purge --type orphans # <?= Text::sprintf('COM_BLC_SETUP_PURGE_ORPHANS_DESC', Text::_('COM_BLC_TOOLBAR_CLEANUP_DB_LBL')); ?> 
+                    php joomla.php blc:purge --type orphans # <?= Text::sprintf('COM_BLC_SETUP_PURGE_ORPHANS_DESC', Text::_('COM_BLC_TOOLBAR_CLEANUP_DB_LBL')); ?>
                 </code>
                 <p class="m-0 mt-1"><?= Text::_('COM_BLC_SETUP_PURGE_NOTE_PHP'); ?></p>
             </div>
@@ -192,29 +192,28 @@ echo '</div>';
                     <h3 class="list-group-item m-0 list-group-item-action"><?= Text::_('COM_BLC_SETUP_HEADING_ACTIVE_' . strtoupper($transient)); ?></h3>
 
                     <?php
-                    foreach ($last as $class => $priority) {
-                        $classString = preg_replace('#^Blc\\\\#', '', $class);
-                        $classString = str_replace('Component\Blc\Administrator', 'admin', $classString);
-                        $classString = str_replace('\Extension', '', $classString);
-                        $classString = str_replace('\BlcPluginActor', '', $classString);
-                        $classString = str_replace('Plugin', 'plugin', $classString);
-                        try {
-                            $classString = method_exists($class, 'getHelpHTML') ? $class::getHelpHTML($classString) : $classString;
-                        } catch (\Throwable $e) {
-                            $classString = Text::_('COM_BLC_ERROR_IMPORTPLUGIN_BLC', $class) . ':' . $e->getMessage();
-                        }
-                        if ($priority == 0) {
-                            $priority = '     ';
-                        } else {
-                            $priority = \sprintf("% 4s:", $priority);
-                        }
-                        echo '<li   class="list-group-item" style="white-space:pre;font-family:monospace"><span>' . "$priority $classString</span></li>";
-                    }
+                            foreach ($last as $class => $priority) {
+                                $classString = preg_replace('#^Blc\\\\#', '', $class);
+                                $classString = str_replace('Component\Blc\Administrator', 'admin', $classString);
+                                $classString = str_replace('\Extension', '', $classString);
+                                $classString = str_replace('\BlcPluginActor', '', $classString);
+                                $classString = str_replace('Plugin', 'plugin', $classString);
+                                try {
+                                    $classString = method_exists($class, 'getHelpHTML') ? $class::getHelpHTML($classString) : $classString;
+                                } catch (\Throwable $e) {
+                                    $classString = Text::_('COM_BLC_ERROR_IMPORTPLUGIN_BLC', $class) . ':' . $e->getMessage();
+                                }
+                                if ($priority == 0) {
+                                    $priority = '     ';
+                                } else {
+                                    $priority = \sprintf("% 4s:", $priority);
+                                }
+                                echo '<li   class="list-group-item" style="white-space:pre;font-family:monospace"><span>' . "$priority $classString</span></li>";
+                            }
 
                 ?>
                 </ul>
-                <?php
+        <?php
             }
         }
 echo BlcHelper::footer();
-// phpcs:enable Generic.Files.LineLength

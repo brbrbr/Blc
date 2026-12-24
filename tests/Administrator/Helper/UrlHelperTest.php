@@ -30,7 +30,9 @@ use PHPUnit\Framework\Attributes;
 #[Attributes\CoversClass(UrlHelper::class)]
 class UrlHelperTest extends UnitTestCase
 {
-    public function setUp(): void {}
+    public function setUp(): void
+    {
+    }
 
     public static function utf8hosts(): array
     {
@@ -45,7 +47,7 @@ class UrlHelperTest extends UnitTestCase
     }
     public function testHostAlReadyPunycode(): void
     {
-$host = 'xn----6gabbced.com';
+        $host       = 'xn----6gabbced.com';
         $to         = UrlHelper::hostToPunycode($host);
         $expectedTo =$host;
         $this->assertEquals(

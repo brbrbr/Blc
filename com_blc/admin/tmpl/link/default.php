@@ -21,7 +21,7 @@ use Joomla\CMS\Router\Route;
 $wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('keepalive');
 HTMLHelper::_('bootstrap.tooltip');
-// phpcs:disable Generic.Files.LineLength
+
 ?>
 <form action="<?= Route::_('index.php?option=com_blc&layout=default&id=' . (int) $this->item->id); ?>" method="post" enctype="multipart/form-data" name="adminForm" id="link-form" class="form-validate form-horizontal">
 
@@ -57,32 +57,32 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
                     </td>
                 </tr>
                 <?php
-                if ($this->item->broken) {
-                    ?>
+                    if ($this->item->broken) {
+                        ?>
                     <tr>
                         <th><?= Text::_('COM_BLC_FORM_LBL_LINK_STATE'); ?></th>
 
                         <?php
-                        switch ($this->item->broken) {
-                            case HTTPCODES::BLC_BROKEN_TRUE:
-                                echo '<td class="text-danger">' . Text::_('COM_BLC_BLC_BROKEN_TRUE');
-                                break;
-                            case HTTPCODES::BLC_BROKEN_WARNING:
-                                echo '<td class="text-warning">' . Text::_('COM_BLC_BLC_BROKEN_WARNING');
-                                break;
-                            case HTTPCODES::BLC_BROKEN_TIMEOUT:
-                                echo '<td class="text-warning">' . Text::_('COM_BLC_BLC_BROKEN_TIMEOUT');
-                                break;
-                            case HTTPCODES::BLC_BROKEN_FALSE:
-                            default:
-                                echo '<td>&nbsp';
-                                break;
-                        }
-                    ?>
+                                switch ($this->item->broken) {
+                                    case HTTPCODES::BLC_BROKEN_TRUE:
+                                        echo '<td class="text-danger">' . Text::_('COM_BLC_BLC_BROKEN_TRUE');
+                                        break;
+                                    case HTTPCODES::BLC_BROKEN_WARNING:
+                                        echo '<td class="text-warning">' . Text::_('COM_BLC_BLC_BROKEN_WARNING');
+                                        break;
+                                    case HTTPCODES::BLC_BROKEN_TIMEOUT:
+                                        echo '<td class="text-warning">' . Text::_('COM_BLC_BLC_BROKEN_TIMEOUT');
+                                        break;
+                                    case HTTPCODES::BLC_BROKEN_FALSE:
+                                    default:
+                                        echo '<td>&nbsp';
+                                        break;
+                                }
+                        ?>
                         </td>
                     </tr>
-                    <?php
-                }
+                <?php
+                    }
 
                 if ($this->item->first_failure != $this->nullDate) {
                     ?>
@@ -98,9 +98,9 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
                 <tr>
                     <th><?= Text::_('COM_BLC_FORM_LBL_LINK_CHECK_PENDING'); ?></th>
                     <td><?=
-                        Text::_(
-                            ($this->item->being_checked == HTTPCODES::BLC_CHECKSTATE_CHECKED) ? 'JNO' : 'JYes'
-                        ) . " ({$this->item->being_checked})"; ?></td>
+                            Text::_(
+                                ($this->item->being_checked == HTTPCODES::BLC_CHECKSTATE_CHECKED) ? 'JNO' : 'JYes'
+                            ) . " ({$this->item->being_checked})"; ?></td>
                 </tr>
                 <tr>
                     <th><?= Text::_('COM_BLC_FORM_LBL_LINK_REQUEST_DURATION'); ?></th>
@@ -115,7 +115,7 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
                         <th><?= Text::_('COM_BLC_FORM_LBL_LINK_LAST_CHECK'); ?></th>
                         <td><?= HtmlHelper::date($this->item->last_check, Text::_('DATE_FORMAT_FILTER_DATETIME')); ?></td>
                     </tr>
-                    <?php
+                <?php
                 }
                 ?>
                 <?php
@@ -125,7 +125,7 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
                         <th><?= Text::_('COM_BLC_FORM_LBL_LINK_LAST_CHECK_ATTEMPT'); ?></th>
                         <td><?= HtmlHelper::date($this->item->last_check_attempt, Text::_('DATE_FORMAT_FILTER_DATETIME')); ?></td>
                     </tr>
-                    <?php
+                <?php
                 }
                 ?>
                 <?php
@@ -136,7 +136,7 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
                         <th><?= Text::_('COM_BLC_FORM_LBL_LINK_LAST_SUCCESS'); ?></th>
                         <td><?= HtmlHelper::date($this->item->last_success, Text::_('DATE_FORMAT_FILTER_DATETIME')); ?></td>
                     </tr>
-                    <?php
+                <?php
                 }
                 ?>
                 <tr>
@@ -162,7 +162,7 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
                         <th><?= Text::_('COM_BLC_FORM_LBL_URLS_RAW_FINAL'); ?></th>
                         <td class="<?= $class ?>">
                             <?php
-                            $url = (string) $this->item->final_url;
+                                $url = (string) $this->item->final_url;
                     echo HTMLHelper::_('blc.linkme', $url, $url, 'view-source', 0);
                     ?>
 
@@ -215,15 +215,23 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
                     }
                     echo "<h4>$header</h4>";
                     if (!\is_string($content)) {
-                        foreach ($content as $row) {
+                        foreach ($content as $key => $row) {
+                            if (is_numeric($key)) {
+                                $key = '';
+                            } else {
+                                $key .= ': ';
+                            }
                             if (\is_string($row)) {
                                 if (str_starts_with($row, '>')) {
                                     $row = substr($row, 1);
-                                    echo "<h5 style=\"margin-left:1em\">$row</h5>";
+                                    echo "<h5 style=\"margin-left:1em\">{$key}$row</h5>";
                                 } else {
-                                    echo "<h6 style=\"margin-left:2em\">$row</h6>";
+                                    echo "<h6 style=\"margin-left:2em\">{$key}$row</h6>";
                                 }
                             } else {
+                                if ($key) {
+                                    echo "<h5 style=\"margin-left:1em\">{$key}</h5>";
+                                }
                                 $row = json_encode($row, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
                                 echo '<pre style="margin-left:3em;overflow-x:auto;width:100%" class="text-break">' . htmlspecialchars($row) . "</pre>";
                             }
@@ -235,7 +243,7 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
                 ?>
                     </td>
                 </tr>
-                <?php
+            <?php
             }
 ?>
         </table>
@@ -246,4 +254,3 @@ echo HTMLHelper::_('blc.instanceslist', $this->instances);
     <?= HTMLHelper::_('form.token'); ?>
 </form>
 <?php
-// phpcs:enable Generic.Files.LineLength

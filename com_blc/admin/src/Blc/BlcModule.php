@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Blc;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\Registry\Registry;
@@ -44,7 +43,7 @@ abstract class BlcModule
     /**
      * Component name constant.
      */
-    private const COMPONENT_NAME = 'com_blc';
+    private const string COMPONENT_NAME = 'com_blc';
 
     /**
      * Class constructor - private to enforce singleton/factory pattern.
@@ -68,9 +67,7 @@ abstract class BlcModule
 
         $className = static::class;
 
-        if (!isset(self::$instances[$className])) {
-            self::$instances[$className] = self::createNewInstance();
-        }
+        self::$instances[$className] ??= self::createNewInstance();
 
         return self::$instances[$className];
     }
@@ -260,10 +257,10 @@ abstract class BlcModule
     }
 
     /**
-      * Prevent cloning of singleton instances.
-      *
-      * @throws \Error
-      */
+     * Prevent cloning of singleton instances.
+     *
+     * @throws \Error
+     */
     public function __clone(): void
     {
         throw new \Error(

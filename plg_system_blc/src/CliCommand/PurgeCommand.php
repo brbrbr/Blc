@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Plugin\System\Blc\CliCommand;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects;
+;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -107,17 +106,16 @@ class PurgeCommand extends AbstractCommand
         $pluginHelp   = match (\count($plugins)) {
             0 => '',
             1 => Text::sprintf("PLG_SYSTEM_BLC_CMD_PURGE_CONFIGURE_HELP_PLUGIN_1", $plugins[0]),
-            // phpcs:disable Generic.Files.LineLength
+
             default => Text::sprintf("PLG_SYSTEM_BLC_CMD_PURGE_CONFIGURE_HELP_PLUGIN_MORE", implode(', ', \array_slice($plugins, 0, -1)), end($plugins))
-            // phpcs:enable Generic.Files.LineLength
         };
         $this->setDescription(Text::_('PLG_SYSTEM_BLC_CMD_PURGE_CONFIGURE_DESC'));
         $this->setHelp(
             Text::sprintf('PLG_SYSTEM_BLC_CMD_PURGE_CONFIGURE_HELP_TYPE') .
-            "\n\n" .
-            $pluginHelp .
-            "\n\n" .
-            Text::_('PLG_SYSTEM_BLC_CMD_CONFIGURE_HELP')
+                "\n\n" .
+                $pluginHelp .
+                "\n\n" .
+                Text::_('PLG_SYSTEM_BLC_CMD_CONFIGURE_HELP')
         );
     }
 }

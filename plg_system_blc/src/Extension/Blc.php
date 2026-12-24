@@ -10,9 +10,8 @@
 
 namespace Blc\Plugin\System\Blc\Extension;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcCheckLink;
 use Blc\Component\Blc\Administrator\Blc\BlcMessages;
@@ -30,12 +29,12 @@ use Joomla\CMS\Authentication\Authentication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Event\Extension\AfterUninstallEvent;
-use Joomla\CMS\Event\Model\AfterChangeStateEvent;
-use Joomla\CMS\Event\Model\AfterSaveEvent;
-use Joomla\CMS\Event\Model\AfterDeleteEvent;
-use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\Installer\BeforePackageDownloadEvent;
 use Joomla\CMS\Event\Model;
+use Joomla\CMS\Event\Model\AfterChangeStateEvent;
+use Joomla\CMS\Event\Model\AfterDeleteEvent;
+use Joomla\CMS\Event\Model\AfterSaveEvent;
+use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\User\LoginEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -72,7 +71,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
     protected $autoloadLanguage     = true; //the language strings of this plugin are used in others as wel.
     protected $allowLegacyListeners = false;
 
-    private const TASKS_MAP = [
+    private const array TASKS_MAP = [
         'blc.tasks' => [
             'langConstPrefix' => 'PLG_SYSTEM_BLC_TASKS',
             'method'          => 'taskBlc',
@@ -135,7 +134,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
     }
 
 
-  /**
+    /**
 
      * @param   Model\PrepareFormEvent  $context  The onContentPrepareForm event or the Form object.
      *
@@ -147,9 +146,9 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
     public function onContentPrepareForm($context): bool
     {
 
-   
-            $data = $context->getData();
-       
+
+        $data = $context->getData();
+
         //ther is also Form but then we use $data so no need to get the context
 
 
@@ -467,8 +466,10 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
             }
         }
     }
-
-    public function onBlcCheckerRequest(BLCEvent\BlcCheckerRequestEvent $event): void
+    /**
+     * @param \Blc\Component\Blc\Administrator\Event\BlcCheckerRequestEvent $event
+     */
+    public function onBlcCheckerRequest($event): void
     {
         $checker = $event->getItem();
         //checked during installation. However a user might change to a php version
@@ -645,12 +646,14 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         $transientmanager->set($transient, $unix, true);
         return true;
     }
-
+    /**
+     *  can't reuse the style from the module since the var's are not defined here
+     */
     private function theStyle(): void
     {
-        // phpcs:disable
-        //can't reuse the style from the module since the var's are not defined here
-?>
+
+
+        ?>
         <style>
             p {
                 padding: 5px;
@@ -707,7 +710,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         </style>
 
 <?php
-        // phpcs:enable
+
     }
 
 
@@ -1124,9 +1127,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
             //currenlt all users have the same setting so $reportSince should be identical
             //however a user might be added
             //and later we could add a per user configuration.
-            if (!isset($reports[$reportSince])) {
-                $reports[$reportSince] = $this->reportFromConfig($reportSince);
-            }
+            $reports[$reportSince] ??= $this->reportFromConfig($reportSince);
 
             $reportContent = $reports[$reportSince];
 

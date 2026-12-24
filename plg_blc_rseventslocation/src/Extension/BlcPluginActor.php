@@ -20,7 +20,6 @@ use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseAwareTrait;
@@ -28,16 +27,15 @@ use Joomla\Database\DatabaseQuery;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 
-// phpcs:enable PSR1.Files.SideEffects
+
 
 final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtractInterface
 {
     use DatabaseAwareTrait;
     use BlcExtractTrait; /* for now. This must move to implementations of blcExtractInterface */
-
+    /** @var   \Joomla\Registry\Registry */
     protected $componentConfig;
     protected $allowLegacyListeners = false;
     protected string $primary       =  'id';
@@ -150,9 +148,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
             //rsevents has al kinds of checks and includes that are not handles with class discovery. Which are not relevant to replace the links. So a loadTable->save() will not work
             //therefor a shortcut
             $db    = $this->getDatabase();
-            if (! $db->updateObject('#__rseventspro_locations', $table, 'id', false)) {
-                throw new GenericDataException($db->getError(), 500);
-            }
+            $db->updateObject('#__rseventspro_locations', $table, 'id', false);
         }
 
         $translations = $this->getTranslations($table->id);
@@ -177,9 +173,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
                     //rsevents has al kinds of checks and includes that are not handles with class discovery. Which are not relevant to replace the links. So a loadTable->save() will not work
                     //therefor a shortcut
                     $db    = $this->getDatabase();
-                    if (! $db->updateObject('#__rseventspro_translations', $translation, 'id', false)) {
-                        throw new GenericDataException($db->getError(), 500);
-                    }
+                    $db->updateObject('#__rseventspro_translations', $translation, 'id', false);
                     $update = true;
                 }
             }
@@ -220,7 +214,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     // Route links
     // routing from the adminstrator to rseventspro on the front end sucks. The router of the component can't find it' own menu's
     //this is a half-hearted job to get same kind of link.
-    protected function route($url, $xhtml = true)
+    protected function route(string $url, bool $xhtml = true)
     {
         $app          = Factory::getContainer()->get(SiteApplication::class);
         $app          = $this->getApplication();
@@ -274,7 +268,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         }
     }
 
-    protected function parseContainerFields($row): void
+    protected function parseContainerFields(object $row): void
     {
         $id = $row->id;
         //   unset($row['id']);

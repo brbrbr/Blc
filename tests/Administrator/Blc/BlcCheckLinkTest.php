@@ -182,12 +182,12 @@ class BlcCheckLinkTest extends UnitTestCase
 
     public function testCheckFinalurlIsUrl()
     {
-        $url = 'https://testchecklink.200.invalid';
-        $final_url = $url;
+        $url         = 'https://testchecklink.200.invalid';
+        $final_url   = $url;
         $checkerStub = $this->getCheckerStub(
             [
-                'http_code' => 301,
-                'final_url' => $final_url,
+                'http_code'      => 301,
+                'final_url'      => $final_url,
                 'redirect_count' => 1,
             ],
             HTTPCODES::BLC_CHECK_TRUE
@@ -202,14 +202,14 @@ class BlcCheckLinkTest extends UnitTestCase
         $this->assertSame(0, $linkItem->broken);
     }
 
-        public function testCheckFinalurlIsNotUrl()
+    public function testCheckFinalurlIsNotUrl()
     {
-        $url = 'https://testchecklink.200.invalid';
-        $final_url = $url.'/redirected';
+        $url         = 'https://testchecklink.200.invalid';
+        $final_url   = $url.'/redirected';
         $checkerStub = $this->getCheckerStub(
             [
-                'http_code' => 301,
-                'final_url' => $final_url,
+                'http_code'      => 301,
+                'final_url'      => $final_url,
                 'redirect_count' => 1,
             ],
             HTTPCODES::BLC_CHECK_TRUE
@@ -222,7 +222,7 @@ class BlcCheckLinkTest extends UnitTestCase
         $BlcCheckLink->checkLink($linkItem);
         $this->assertSame(1, $linkItem->redirect_count);
         $this->assertSame(0, $linkItem->broken);
-      
+
     }
 
     public function testCheckLinkFailed()
@@ -281,7 +281,7 @@ class BlcCheckLinkTest extends UnitTestCase
         $checkerStub->expects($this->once())->method('canCheckLink')
             ->willReturn(HTTPCODES::BLC_CHECK_TRUE);
         $checkerStub->expects($this->once())->method('checkLink')
-            ->willReturnCallback(fn() => throw new \Exception($msg));
+            ->willReturnCallback(fn () => throw new \Exception($msg));
 
         $BlcCheckLink = $this->getBlcCheckLink();
         $BlcCheckLink->clearCheckers();
@@ -344,15 +344,15 @@ class BlcCheckLinkTest extends UnitTestCase
         $this->assertSame($encoded, $linkItem->toCheck, 'tocheck url does not match');
         $this->assertSame($urlFinal, $linkItem->final_url, 'final url does not match');
     }
-/**
- * 
- * if the orginal url is ascci even if it is punnycode it shouldd stay punycode
- */
- public function testPunycodeInIsOut()
+    /**
+     *
+     * if the orginal url is ascci even if it is punnycode it shouldd stay punycode
+     */
+    public function testPunycodeInIsOut()
     {
-          $urlPunnyCode = 'https://xn--Mnchen-3ya.200.invalid';
-      
-      
+        $urlPunnyCode = 'https://xn--Mnchen-3ya.200.invalid';
+
+
         $checkerStub = $this->getCheckerStub(
             [
                 'http_code' => 200,
@@ -363,14 +363,14 @@ class BlcCheckLinkTest extends UnitTestCase
         $BlcCheckLink->setConfigOption('urlencodefix', 0);
         $BlcCheckLink->clearCheckers();
         $BlcCheckLink->registerChecker($checkerStub, 10);
-        $linkItem            = $this->loadLinkItem( $urlPunnyCode);
+        $linkItem            = $this->loadLinkItem($urlPunnyCode);
         $linkItem->final_url =   $urlPunnyCode;
         $BlcCheckLink->checkLink($linkItem);
-   
+
         $this->assertSame(0, $linkItem->broken);
         $this->assertSame(0, $linkItem->redirect_count);
 
-        $this->assertSame( $urlPunnyCode, $linkItem->url, 'orginal url does not match');
+        $this->assertSame($urlPunnyCode, $linkItem->url, 'orginal url does not match');
         $this->assertEmpty($linkItem->final_url, 'final url dnot empty');
     }
 
@@ -382,7 +382,7 @@ class BlcCheckLinkTest extends UnitTestCase
     }
     /**
      * @param bool $on
-     * 
+     *
      */
 
     public function urlEncodingAsRedirect($on)
@@ -416,7 +416,7 @@ class BlcCheckLinkTest extends UnitTestCase
 
 
 
-  
+
 
     public function testFinalUrlUTF8()
     {
@@ -542,9 +542,9 @@ class BlcCheckLinkTest extends UnitTestCase
         $BlcCheckLink->registerChecker(static::class);
     }
 
-/**
- * @param BlcCheckLink $BlcCheckLink
- */
+    /**
+     * @param BlcCheckLink $BlcCheckLink
+     */
     #[Attributes\Depends('testgetChecker')]
     public function testgetCheckers($BlcCheckLink)
     {
@@ -571,9 +571,9 @@ class BlcCheckLinkTest extends UnitTestCase
         $this->assertEquals(0, \count($checkers));
         return $BlcCheckLink;
     }
-/**
- * @param BlcCheckLink $BlcCheckLink
- */
+    /**
+     * @param BlcCheckLink $BlcCheckLink
+     */
 
     #[Attributes\Depends('testregisterChecker')]
     public function testgetChecker($BlcCheckLink)

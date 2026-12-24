@@ -18,9 +18,8 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Component\Content\Administrator\Model\ArticlesModel;
 use Joomla\Database\ParameterType;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 /**
  * Methods supporting a list of article records.

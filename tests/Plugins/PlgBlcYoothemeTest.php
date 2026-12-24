@@ -85,6 +85,10 @@ class PlgBlcYoothemeTest extends UnitTestCase
 
         ];
     }
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
         parent::testBootPluginService();
@@ -109,7 +113,7 @@ class PlgBlcYoothemeTest extends UnitTestCase
 
     #[Attributes\DataProvider('canSetAltProviderTypeError')]
 
-    public function testGetCanSetAltExecption($field)
+    public function testGetCanSetAltExecption(mixed $field)
     {
         $this->expectException(\TypeError::class);
         $parser         =  YoothemeParser::getInstance();
@@ -120,7 +124,7 @@ class PlgBlcYoothemeTest extends UnitTestCase
 
     #[Attributes\DataProvider('canSetAltProvider')]
     #[Attributes\Group('setAlt')]
-    public function testGetCanSetAlt($field, $expected)
+    public function testGetCanSetAlt(string $field, bool $expected)
     {
         $parser         =  YoothemeParser::getInstance();
         $canSetAlt      = $parser->getCanSetAlt($field);
@@ -130,7 +134,7 @@ class PlgBlcYoothemeTest extends UnitTestCase
 
     #[Attributes\Group('setAlt')]
     #[Attributes\Depends('testextractfromSource')]
-    public function testCanSetalt($data)
+    public function testCanSetalt(array $data)
     {
         [$links, $source] = $data;
         $parser           =  YoothemeParser::getInstance();
@@ -207,7 +211,7 @@ class PlgBlcYoothemeTest extends UnitTestCase
     /* the yootheme parser is not an extractor. Here we test the connection between a changed content item and the yootheme parser */
     #[Attributes\Group('extract')]
     #[Attributes\DataProvider('fieldProvider')]
-    public function testreplaceLink($field, $parser)
+    public function testreplaceLink(string $field, string $parser)
     {
         $element       = $this->element;
         $class         = $this->class;
@@ -222,7 +226,7 @@ class PlgBlcYoothemeTest extends UnitTestCase
     #[Attributes\Group('extract')]
     #[Attributes\DataProvider('pairProvider')]
     #[Attributes\Depends('testextractfromSource')]
-    public function testcheckExtracted($url, $anchor, array $data)
+    public function testcheckExtracted(string $url, string $anchor, array $data)
     {
         [$links] = $data;
 

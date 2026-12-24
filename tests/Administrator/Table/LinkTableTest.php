@@ -35,7 +35,7 @@ class LinkTableTest extends UnitTestCase
         ];
 
         $this->table->load($data);
-        $this->table->reset($data);
+        $this->table->reset();
 
         $this->assertSame(get_object_vars($refernenceTable), get_object_vars($this->table));
     }
@@ -256,7 +256,8 @@ class LinkTableTest extends UnitTestCase
     public function testToStringWithRouteArgs()
     {
         $this->expectException(\TypeError::class);
-        $this->table->toString('https://example.com', true, true, true);
+        /** @disregard intentianly wrong*/
+        $this->table->toString('https://example.com', true, true);
     }
     public function testUnsetDefault()
     {
@@ -605,7 +606,7 @@ class LinkTableTest extends UnitTestCase
         $this->assertSame($url, $fromToString, "The toStrong url should be unchanged: {$table->id}");
     }
 
-    protected function loadLinkItemXHtml($url, int $xhtml = 1): LinkTable
+    protected function loadLinkItemXHtml(string $url, int $xhtml = 1): LinkTable
     {
         $config = [
             'internal_absolute' => 0,

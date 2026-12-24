@@ -27,9 +27,8 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtractInterface, DatabaseAwareInterface
 {
@@ -38,17 +37,19 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     use BlcExtractTrait;
 
     protected $allowLegacyListeners = false;
+
+    /** @var   \Joomla\Registry\Registry */
     protected $componentConfig;
     protected $primary = 'id';
 
-    private const HELPLINK    = 'https://brokenlinkchecker.dev/extensions/plg-blc-sppagebuilder';
-    protected $catids         = [];
-    protected string $context = 'com_sppagebuilder.editor';
-    private $replacedUrls     = [];
-    private $contentFields    = [];
-    private $counter          = 0;
-    private $contentLinks     = [];
-    private $parsing          = '';
+    private const string HELPLINK    = 'https://brokenlinkchecker.dev/extensions/plg-blc-sppagebuilder';
+    protected $catids                = [];
+    protected string $context        = 'com_sppagebuilder.editor';
+    private $replacedUrls            = [];
+    private $contentFields           = [];
+    private $counter                 = 0;
+    private $contentLinks            = [];
+    private $parsing                 = '';
 
 
     public function __construct(array $config = [])
@@ -164,10 +165,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         if ($replacedContent !== $orginalContent) {
             $table->$field = $replacedContent;
             if (!$table->check()) {
-                throw new GenericDataException($table->getError(), 500);
-            }
-            if (!$table->store()) {
-                throw new GenericDataException($table->getError(), 500);
+                throw new GenericDataException(\sprintf("Unable to check Table in %s:::%s", self::class, __FUNCTION__), 500);
+            } elseif (!$table->store()) {
+                throw new GenericDataException(\sprintf("Unable to store Table in %s:::%s", self::class, __FUNCTION__), 500);
             }
 
             $this->parseContainer($instance->container_id);
@@ -259,7 +259,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     }
 
 
-    protected function parseContainerFields($row): void
+    protected function parseContainerFields(object $row): void
     {
         $id         = $row->id;
         $synchTable = $this->getItemSynch($id);
@@ -292,7 +292,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     }
 
 
-    private function parseSpPageBuilderContent($content): bool | object | array
+    private function parseSpPageBuilderContent(string $content): bool | object | array
     {
         $this->contentFields = [];
         //under the hood links and images are the same
@@ -316,7 +316,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         return $node;
     }
 
-    private function parseSpPageBuilderTree(&$node)
+    private function parseSpPageBuilderTree(object|array &$node)
     {
         //technically this is a parser, however only used here so not a lot of benefit to create a seperate parsers
         //RecursiceIteratorItaraor might work as well, but not everthing is needed.

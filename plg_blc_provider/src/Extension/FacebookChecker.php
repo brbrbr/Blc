@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Plugin\Blc\Provider\Extension;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface;

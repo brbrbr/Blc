@@ -15,9 +15,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Blc;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Checker\BlcCheckerHttpBase;
 use Blc\Component\Blc\Administrator\Checker\BlcCheckerIgnoreRedirect;
@@ -80,10 +79,15 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
     {
         parent::init();
         $app                    = Factory::getApplication();
+
         try {
+
             //only helps partially, since symfony catches fatals.
             PluginHelper::importPlugin('blc'); //no need to load the plugins everytime
+
+
         } catch (\Error $e) {
+
             $app->enqueueMessage(Text::_('COM_BLC_ERROR_IMPORTPLUGINS_BLC') . ':' . $e->getMessage(), 'error');
         }
 
@@ -127,7 +131,7 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
 
     protected function sortCheckers()
     {
-        uasort($this->checkers, fn($a, $b) => $a->priority <=> $b->priority);
+        uasort($this->checkers, fn ($a, $b) => $a->priority <=> $b->priority);
     }
     /**
      * @since 25.44.7314
@@ -156,6 +160,10 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
     {
 
         $class                  = $checker::class;
+
+
+
+
 
         if (isset($this->checkers[$class])) {
             throw new \Exception(\sprintf('Checker with name %s already registered, unregister it first', $class));
@@ -447,7 +455,7 @@ class BlcCheckLink extends BlcModule implements BlcCheckerInterface
             && $linkItem->http_code < 400
         ) {
             $linkItem->redirect_count = 0;
-            $linkItem->final_url = '';
+            $linkItem->final_url      = '';
         }
 
 

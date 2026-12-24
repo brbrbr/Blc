@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Controller;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Helper\BlcHelper;
 use Blc\Component\Blc\Administrator\Interface\BlcSetAltInterface;
@@ -74,6 +73,9 @@ class LinkController extends BaseController
         }
         parent::display();
     }
+    /**
+     * @param string $url
+     */
 
     protected function validLink($url)
     {
@@ -85,7 +87,9 @@ class LinkController extends BaseController
 
         return $url === $in;
     }
-
+    /**
+     * @param string $alt
+     */
     protected function validAlt($alt)
     {
         $in   = $alt;
@@ -157,6 +161,7 @@ class LinkController extends BaseController
             //this gets all the instances. I the future we might allow multi edit of ALT's
             $instances      = $model->getSynch($itemId); //returns array join of instance and sync
             $origInstance   = $instances[$instanceId] ?? null;
+
             if (!$origInstance) {
                 throw new \Exception(Text::_('COM_BLC_INVALID_INSTANCE'));
             }

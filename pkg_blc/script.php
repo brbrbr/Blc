@@ -12,9 +12,9 @@ declare(strict_types=1);
  *
  */
 
-// phpcs:disable PSR1.Files.SideEffects
+
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
@@ -30,12 +30,12 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
 
-return new class() implements ServiceProviderInterface {
+return new class () implements ServiceProviderInterface {
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-            new class() implements InstallerScriptInterface {
+            new class () implements InstallerScriptInterface {
                 /**
                  * Minimum  Joomla version to check
                  *
@@ -275,10 +275,10 @@ return new class() implements ServiceProviderInterface {
                             'jerror'
                         );
                         return false;
-                    } else {
-
-                        return true;
                     }
+
+                    return true;
+
                 }
 
                 public function postflight($type, InstallerAdapter $adapter): bool

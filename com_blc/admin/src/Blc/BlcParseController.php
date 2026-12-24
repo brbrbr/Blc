@@ -18,9 +18,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Blc;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Blc\Component\Blc\Administrator\Event\BlcParserRequestEvent;
@@ -44,7 +43,7 @@ class BlcParseController extends BlcModule
     private DatabaseInterface $db;
     private $parsers           = [];
     private $eventName         = 'onBlcParserRequest';
-    private $checkers;
+    private BlcCheckLink $checkers;
     protected function init(): void
     {
         try {
@@ -83,9 +82,8 @@ class BlcParseController extends BlcModule
 
     private function checkCheckers()
     {
-        if (empty($this->checkers)) {
-            $this->checkers = BlcCheckLink::getInstance();
-        }
+
+        $this->checkers ??= BlcCheckLink::getInstance();
     }
 
     private function checkParsers()
@@ -394,7 +392,7 @@ class BlcParseController extends BlcModule
         return $instanceTable->id ?? 0;
     }
 
-    protected function parseAnchor($anchor)
+    protected function parseAnchor(string $anchor)
     {
         return $anchor;
     }

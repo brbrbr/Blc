@@ -13,9 +13,8 @@ namespace Blc\Component\Blc\Administrator\Button;
 
 use Joomla\CMS\Toolbar\Button\StandardButton;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 /**
  * Renders a standard button

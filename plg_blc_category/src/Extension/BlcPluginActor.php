@@ -30,10 +30,10 @@ use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Event\SubscriberInterface;
+use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtractInterface, DatabaseAwareInterface
 {
@@ -51,11 +51,12 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     use DatabaseAwareTrait;
     use BlcExtractTrait;
 
-    private const  HELPLINK         = 'https://brokenlinkchecker.dev/extensions/plg-blc-category';
-    protected $allowLegacyListeners = false;
-    protected $catids               = [];
-    protected string $context       = 'com_categories.category';
-    private $replacedUrls           = [];
+    private const string  HELPLINK         = 'https://brokenlinkchecker.dev/extensions/plg-blc-category';
+    protected $allowLegacyListeners        = false;
+    protected $catids                      = [];
+    protected string $context              = 'com_categories.category';
+    private $replacedUrls                  = [];
+    /**  @var  Registry */
     protected $componentConfig;
     protected $primary = 'id';
     public function __construct(array $config = [])
@@ -167,9 +168,9 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
         }
         if ($update) {
             if (!$table->check()) {
-                throw new GenericDataException($table->getError(), 500);
+                throw new GenericDataException(\sprintf("Unable to check Table in %s:::%s", self::class, __FUNCTION__), 500);
             } elseif (!$table->store()) {
-                throw new GenericDataException($table->getError(), 500);
+                throw new GenericDataException(\sprintf("Unable to store Table in %s:::%s", self::class, __FUNCTION__), 500);
             }
             $this->replacedUrls[] = $newUrl;
             $reparse              = true;
@@ -194,7 +195,8 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
             $this->parseContainer($instance->container_id);
         }
     }
-    public function getExtension($instance): string
+
+    public function getExtension(object $instance): string
     {
         $table = $this->getContainerTableById($instance->container_id);
         return $table->extension ?? 'com_content';
@@ -246,7 +248,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
         );
     }
 
-    protected function parseContainerFields($row): void
+    protected function parseContainerFields(object $row): void
     {
         $id         = $row->id;
         $synchTable = $this->getItemSynch($id);

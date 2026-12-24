@@ -49,7 +49,7 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
     {
         return   [
             ['url' => 'https://brambring.nl/joomla'],
-               ['url' => 'http://brambring.nl/'],
+            ['url' => 'http://brambring.nl/'],
             // return 'location' without host
             ['url' => 'https://dev.projecten.dev/redirect-without-host.php'],
         ];
@@ -59,7 +59,7 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
     {
         return   [
             //    ['url' => 'https://brambring.nl',  'code' => 200],
-                ['url' => 'http://brambring.nl',  'code' => 200], //redirect reported as 200!
+            ['url' => 'http://brambring.nl',  'code' => 200], //redirect reported as 200!
             //    ['url' => 'https://Brambring.nl',  'code' => 200], //redirect reported as 200!
             //    ['url' => 'http://brambring.nl/xyz',  'code' => 404],
             //    ['url' => 'https://facebook.com',  'code' => 200],
@@ -119,7 +119,7 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         $linkItem            = $this->loadLinkItem($url);
         $linkItem->http_code = HTTPCODES::BLC_CHECK_UNSET;
         $checker->checkLink($linkItem, $config);
-       
+
 
         $this->assertSame($linkItem->http_code, $code, $url . "\n" .  json_encode([$linkItem->log, $checker->getCurlOpts()], JSON_PRETTY_PRINT));
     }
@@ -164,7 +164,7 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         //facke open_basedir
         $config->set('follow', true);
 
-      
+
 
         $linkItem = $this->loadLinkItem($url);
         $checker->checkLink($linkItem, $config);
@@ -177,7 +177,7 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         $this->assertSame($linkItem->http_code, 200);
     }
 
-        /**
+    /**
      *
      * @param string $url The URL to evaluate.
      */
@@ -192,7 +192,7 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         //facke open_basedir
         $config->set('follow', false);
 
-      
+
 
         $linkItem = $this->loadLinkItem($url);
         $checker->checkLink($linkItem, $config);
@@ -330,9 +330,9 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         ];
     }
 
-    
 
-/**
+
+    /**
      * Test SSL version resolution.
      *
      * Ensures configured SSL version identifiers are resolved to the
@@ -372,5 +372,40 @@ class BlcCheckerHttpCurlTest extends UnitTestCase
         $linkItem = $this->loadLinkItem($url);
         $checker->checkLink($linkItem, $config);
         $this->assertNotEmpty($linkItem->log);
+    }
+
+    public function testLanguage()
+    {
+        $checker  = BlcCheckerHttpCurl::getInstance();
+        $config   = ComponentHelper::getParams('com_blc');
+        $config->set('language', 1);
+        $config->set('accept-language', 'nl,en;q=0.9,nl-NL;q=0.8,en-NL;q=0.7,en-US;q=0.6');
+
+
+        $url      = BlcHelper::root('blc/tests/assets/headerCheck.php?lang=nl');
+        $linkItem = $this->loadLinkItem($url);
+        $checker->checkLink($linkItem, $config);
+        $this->assertSame($linkItem->http_code, 200, "Response should be 200: {$url}");
+
+        $url      = BlcHelper::root('blc/tests/assets/headerCheck.php?lang=nfr');
+        $linkItem = $this->loadLinkItem($url);
+        $checker->checkLink($linkItem, $config);
+        $this->assertSame($linkItem->http_code, 400, "Response should be 400: {$url}");
+
+
+
+        $config->set('language', 1);
+        $config->set('accept-language', 'fr,en;q=0.9,en-NL;q=0.7,en-US;q=0.6');
+
+
+        $url      = BlcHelper::root('blc/tests/assets/headerCheck.php?lang=nl');
+        $linkItem = $this->loadLinkItem($url);
+        $checker->checkLink($linkItem, $config);
+        $this->assertSame($linkItem->http_code, 400, "Response should be 400: {$url}");
+
+        $url      = BlcHelper::root('blc/tests/assets/headerCheck.php?lang=fr');
+        $linkItem = $this->loadLinkItem($url);
+        $checker->checkLink($linkItem, $config);
+        $this->assertSame($linkItem->http_code, 200, "Response should be 200: {$url}");
     }
 }

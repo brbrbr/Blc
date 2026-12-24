@@ -39,7 +39,7 @@ class BlcExtractEventTest extends UnitTestCase
     public function testupdateDidExtract()
     {
         $event = new BlcExtractEvent('BlcExtractEvent', []);
-        $did   = rand(1, 10);
+        $did   = random_int(1, 10);
         $event->updateDidExtract($did);
         $this->assertEquals($did, $event->getDidExtract());
     }
@@ -54,7 +54,7 @@ class BlcExtractEventTest extends UnitTestCase
 
     public function testupdateTodo()
     {
-        $todo  = rand(10, 100);
+        $todo  = random_int(10, 100);
         $event = new BlcExtractEvent('BlcExtractEvent', []);
         $event->updateTodo($todo);
         $this->assertEquals($todo, $event->getTodo());
@@ -65,7 +65,7 @@ class BlcExtractEventTest extends UnitTestCase
         $event = new BlcExtractEvent('BlcExtractEvent', []);
         $this->assertEquals(0, $event->getMax());
 
-        $maxExtract = rand(5, 10);
+        $maxExtract = random_int(5, 10);
         $event      = new BlcExtractEvent('BlcExtractEvent', ['maxExtract' => $maxExtract]);
         $this->assertEquals($maxExtract, $event->getMax());
         $did = 4;

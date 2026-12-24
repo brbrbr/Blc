@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Plugin\System\Blclogin\Extension;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcTransientManager;
 //use Blc\Component\Blc\Administrator\Blc\BlcPlugin;
@@ -47,7 +46,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     use DispatcherAwareTrait;
 
 
-    private const  HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-system-blclogin';
+    private const string  HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-system-blclogin';
 
     protected string $context   = 'x-blc-login';
     protected $autoloadLanguage = true;
@@ -167,7 +166,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         $response->error_message = null;
 
 
-        if (class_exists('Joomla\CMS\Event\User\LoginEvent')) {
+        if (class_exists(\Joomla\CMS\Event\User\LoginEvent::class)) {
             $loginEvent = new LoginEvent('onUserLogin', ['subject' => (array) $response, 'options' => $options]);
         } else {
             $loginEvent = new Event('onUserLogin', ['subject' => (array) $response, 'options' => $options]);
@@ -190,7 +189,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         $transient = "BLC LOGIN REQUEST";
         $transientmanager->set($transient, $data, true);
     }
-
+    /**
+     * @param \Blc\Component\Blc\Administrator\Event\BlcCheckerRequestEvent $event
+     */
     public function onBlcCheckerRequest($event): void
     {
         $checker = $event->getItem();

@@ -46,6 +46,10 @@ class PlgBlcMenuTest extends UnitTestCase
         $this->checkPluginEnabled();
     }
 
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
         parent::testBootPluginService();

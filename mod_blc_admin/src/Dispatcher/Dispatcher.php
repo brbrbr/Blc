@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Blc\Module\Blc\Administrator\Dispatcher;
 
-// phpcs:disable PSR1.Files.SideEffects
+// @codeCoverageIgnoreStart
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+// @codeCoverageIgnoreEnd
 
 use Blc\Component\Blc\Administrator\Helper\BlcHelper;
 use Joomla\CMS\Component\ComponentHelper;
@@ -37,7 +37,7 @@ class Dispatcher extends AbstractModuleDispatcher
         $params = $data['params'];
 
         $doc    = $app->getDocument();
-        /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
+        /** @var \Joomla\CMS\WebAsset\WebAssetManager $wa */
         $wa = $doc->getWebAssetManager();
         $wa->getRegistry()->addExtensionRegistryFile('mod_blc');
         //  $wa->UseScript('jquery');

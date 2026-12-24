@@ -153,6 +153,10 @@ class PlgBlcUnsefTest extends UnitTestCase
         $this->assertEquals($queryArgs['option'], 'com_content', "Link not unseffed:$routedLink");
         $this->assertEquals($queryArgs['view'], 'article', "Link not unseffed:$routedLink");
     }
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
         parent::testBootPluginService();

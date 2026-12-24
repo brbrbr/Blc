@@ -44,6 +44,10 @@ class PlgBlcExternalTest extends UnitTestCase
         $this->checkPluginEnabled();
     }
 
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
         parent::testBootPluginService();
@@ -71,7 +75,7 @@ class PlgBlcExternalTest extends UnitTestCase
         ];
     }
     #[Attributes\DataProvider('formatProvider')]
-    public function testonBlcExtract($format, $mime)
+    public function testonBlcExtract(string $format, string  $mime)
     {
         $testLink = 'https://external.200.invalid/external-link-' . $format;
 
@@ -96,11 +100,11 @@ class PlgBlcExternalTest extends UnitTestCase
         $this->deleteLink($testLink);
 
         $container_id            = crc32($this->element . $url->url);
+
         $this->setLastSynch(container_id: $container_id);
 
         $event = new BlcExtractEvent('onBlcExtract', $arguments);
         $plugin->onBlcExtract($event);
-
 
         $this->assertLinkExists($testLink, msg: "Link import from {$url->url} failed ($container_id)");
         if ($format !== 'xml') {
@@ -160,7 +164,7 @@ class PlgBlcExternalTest extends UnitTestCase
         $this->setLastSynch(container_id: $container_id);
         $newLink            = $this->getRandomLink();
         $plugin->replaceLink($linkItem, $link, $newLink);
-        $this->assertMessageQueue('warning', empty:Text::_('PLG_BLC_EXTERNAL_EXTRACT_NO_REPLACE'));
+        $this->assertMessageQueue('warning', empty: Text::_('PLG_BLC_EXTERNAL_EXTRACT_NO_REPLACE'));
 
         $this->clearMessageQueue();
         //replace with ping
@@ -174,7 +178,7 @@ class PlgBlcExternalTest extends UnitTestCase
 
         $this->clearMessageQueue();
         //replace with ping
-        $url->ping = BlcHelper::root() . '/non-existing-page-' . uniqid();
+        $url->ping = BlcHelper::root() . 'non-existing-page-' . uniqid();
         $params->set('urls', [$url]);
         $config['params'] = (string)$params;
         $plugin           =  $this->bootPlugin(BlcPluginActor::class, $config);

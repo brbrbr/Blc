@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Plugin\Blc\Provider\Extension;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Blc\Component\Blc\Administrator\Traits\BlcHelpTrait;
@@ -26,8 +25,8 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface
     use BlcHelpTrait;
 
 
-    protected $autoloadLanguage     = true;
-    private const  HELPLINK         = 'https://brokenlinkchecker.dev/extensions/plg-blc-provider';
+    protected $autoloadLanguage            = true;
+    private const string  HELPLINK         = 'https://brokenlinkchecker.dev/extensions/plg-blc-provider';
 
     /**
      * @param array<mixed> $config
@@ -39,7 +38,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface
     }
 
 
-    // phpcs:enable Generic.Files.LineLength
+
     public static function getSubscribedEvents(): array
     {
 
@@ -48,7 +47,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface
 
         ];
     }
-
+    /**
+     * @param \Blc\Component\Blc\Administrator\Event\BlcCheckerRequestEvent $event
+     */
     public function onBlcCheckerRequest($event): void
     {
 

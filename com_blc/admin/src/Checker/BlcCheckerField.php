@@ -16,9 +16,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Checker;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcModule;
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface;
@@ -39,9 +38,9 @@ class BlcCheckerField extends BlcModule implements BlcCheckerInterface
 
 
     protected $pathPrefixes;
-    private const BLCCHECKERFIELD_INVALID = -1;
-    private const BLCCHECKERFIELD_VALID   = 1;
-    private const BLCCHECKERFIELD_UNKOWN  = 0;
+    private const int BLCCHECKERFIELD_INVALID = -1;
+    private const int BLCCHECKERFIELD_VALID   = 1;
+    private const int BLCCHECKERFIELD_UNKOWN  = 0;
 
 
 
@@ -90,7 +89,7 @@ class BlcCheckerField extends BlcModule implements BlcCheckerInterface
     {
 
         $linkItem->log[]                                                                  = self::class;
-        ['fieldId' => $fieldId, 'fieldType' => $fieldType, 'fieldValues' => $fieldValues] = $this->parsePseudoFieldLink($linkItem->url);
+        ['fieldId' => $fieldId, 'fieldType' => $fieldType, 'fieldValues' => $fieldValues] = static::parsePseudoFieldLink($linkItem->url);
 
         $result = match ($fieldType) {
             'sql'   => $this->checkSqlField($fieldId, $fieldValues),

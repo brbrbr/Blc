@@ -18,9 +18,8 @@ use Blc\Component\Blc\Administrator\Table\LinkTable;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareTrait;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 class ContentChecker extends BlcModule implements BlcCheckerInterface
 {

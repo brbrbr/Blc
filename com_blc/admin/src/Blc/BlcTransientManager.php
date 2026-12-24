@@ -16,9 +16,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Blc;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
@@ -53,6 +52,10 @@ class BlcTransientManager extends BlcModule
     {
         return crc32($key);
     }
+    /***
+     *
+     * @param string $key
+     */
     public function delete($key)
     {
         $db    = Factory::getContainer()->get(DatabaseInterface::class);

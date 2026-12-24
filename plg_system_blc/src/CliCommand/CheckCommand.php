@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Plugin\System\Blc\CliCommand;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcCheckLink;
 use Blc\Component\Blc\Administrator\Blc\BlcMutex;

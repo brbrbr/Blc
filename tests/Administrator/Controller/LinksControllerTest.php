@@ -29,11 +29,11 @@ use PHPUnit\Framework\Attributes;
  *
  * @since       25.44.7398
  */
-// phpcs:disable PSR1.Files.SideEffects
+
 if (! \defined('JPATH_COMPONENT')) {
     \define('JPATH_COMPONENT', JPATH_ROOT . '/administrator/components/com_blc');
 }
-// phpcs:enable PSR1.Files.SideEffects
+
 #[Attributes\CoversClass(LinksController::class)]
 #[Attributes\CoversClass(LinksModel::class)]
 class LinksControllerTest extends UnitTestCase

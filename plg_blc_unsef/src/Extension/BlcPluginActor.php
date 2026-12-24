@@ -29,10 +29,9 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 \defined('JPATH_PUBLIC') || \define('JPATH_PUBLIC', JPATH_ROOT); //J4
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 
@@ -43,8 +42,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
     private $oldStyleRegex    = '#(?:^|/)([0-9]+)\-([^/]+)#i';
     protected string $context = 'unsef';
-    private $siteRouter       = null;
-    private const  HELPLINK   = 'https://brokenlinkchecker.dev/extensions/plg-blc-unsef';
+    /** @var SiteRouter */
+    private $siteRouter              = null;
+    private const string  HELPLINK   = 'https://brokenlinkchecker.dev/extensions/plg-blc-unsef';
 
 
 
@@ -60,11 +60,12 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     /**
      *
      * @since 25.44.7314
+     * @param string $name
      *
      */
 
 
-    public function __get($name)
+    public function __get(string $name)
     {
         return match ($name) {
             'context' => $this->context,
@@ -76,7 +77,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     /**
      * Add the canonical uri to the head.
      *
-     * @return  void
+     * @return  array
      *
      * @since   3.5
      */
@@ -129,11 +130,15 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         }
     }
 
+    /**
+     *
+     *  from libraries/src/Router/SiteRouter.php
+     * use root since it's a site route!!!!!
+     * and the original parseInit expect absolute URL to remove the index.php.
+     * so we have to add/remove some /'s
+     * @param Uri $parsed
+     */
 
-    # from libraries/src/Router/SiteRouter.php
-    # use root since it's a site route!!!!!
-    # and the original parseInit expect absolute URL to remove the index.php.
-    # so we have to add/remove some /'s
     protected function parseInit(&$parsed)
     {
 
@@ -165,7 +170,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         $parsed->setPath(trim($path, '/'));
     }
 
-
+    /**
+     * @param \Blc\Component\Blc\Administrator\Event\BlcCheckerRequestEvent $event
+     */
     public function onBlcCheckerRequest($event): void
     {
         $checker = $event->getItem();
@@ -243,9 +250,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         if (
             str_ends_with($path, 'index.php')
             || rtrim($path, '/\\') == Uri::root(true)
-            // phpcs:disable Generic.Files.LineLength
+
             || preg_match('#^/?(plugins|cache|images|media|modules|templates|administrator|api|cli|includes|language|layouts|logs|tmp)#', $path)
-            // phpcs:enable Generic.Files.LineLength
+
         ) {
             return;
         }
@@ -258,7 +265,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
 
         //resolve/fix .html links
-        $this->siteRouter->attachParseRule([$this->siteRouter, 'parseFormat'], SiteRouter::PROCESS_BEFORE);
+        $this->siteRouter->attachParseRule($this->siteRouter->parseFormat(...), SiteRouter::PROCESS_BEFORE);
 
 
         //now we can parse the url iwth what's left over from the SiteRouter

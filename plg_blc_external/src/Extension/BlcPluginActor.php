@@ -25,7 +25,7 @@ use Blc\Component\Blc\Administrator\Traits\BlcMessageTrait;
 use Blc\Component\Blc\Administrator\Traits\GetCheckerTrait;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
-use Joomla\CMS\Http\HttpFactory;
+use Joomla\Http\HttpFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Database\DatabaseAwareInterface;
@@ -34,9 +34,9 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Uri\Uri;
 
-// phpcs:disable PSR1.Files.SideEffects
+
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtractInterface, DatabaseAwareInterface
 {
@@ -46,22 +46,22 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     use DatabaseAwareTrait;
     use BlcExtractTrait;
 
-    private const HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-blc-external';
+    private const string HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-blc-external';
 
     // CSV delimiter candidates in order of preference
-    private const CSV_DELIMITERS = [',', ';', '|', "\t"];
+    private const array CSV_DELIMITERS = [',', ';', '|', "\t"];
 
     // Common CSV column names for URLs
-    private const URL_COLUMN_NAMES = ['url', 'link', 'u'];
+    private const array URL_COLUMN_NAMES = ['url', 'link', 'u'];
 
     // Common CSV column names for titles/names
-    private const NAME_COLUMN_NAMES = ['name', 'title', 'plaats', 'l'];
+    private const array NAME_COLUMN_NAMES = ['name', 'title', 'plaats', 'l'];
 
     // MIME types
-    private const MIME_XML  = ['application/xml', 'text/xml'];
-    private const MIME_HTML = ['text/html', 'sitemap/html'];
-    private const MIME_JSON = 'application/json';
-    private const MIME_CSV  = 'text/csv';
+    private const array MIME_XML  = ['application/xml', 'text/xml'];
+    private const array MIME_HTML = ['text/html', 'sitemap/html'];
+    private const string MIME_JSON = 'application/json';
+    private const string MIME_CSV  = 'text/csv';
 
     private array $urls       = [];
     private int $extractCount = 0;
@@ -70,6 +70,8 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     protected string $context = 'com_blc.external';
 
     protected $allowLegacyListeners = false;
+
+    /** @var \Joomla\Registry\Registry */
     protected $componentConfig;
 
     public function __construct(array $config = [])
@@ -235,10 +237,10 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
         ];
 
         try {
-            $response = HttpFactory::getHttp()->post($config->ping, $data);
+            $response =  (new HttpFactory())->getHttp()->post($config->ping, $data);
             $body     = $this->formatResponseBody($response);
 
-            if ($response->code === 200) {
+            if ($response->getStatusCode() === 200) {
                 $link->working = HTTPCODES::BLC_WORKING_HIDDEN;
                 $link->save();
                 $this->messageSuccess("External ping - link hidden.<br>{$body}", false);
@@ -255,8 +257,11 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
      */
     private function formatResponseBody(object $response): string
     {
-        return "Response:<br>{$response->code}<br>"
-            . nl2br(htmlspecialchars($response->body))
+       $code = $response->getStatusCode() ;
+       $body = (string)($response->getBody());
+
+        return "Response:<br>{$code}<br>"
+            . nl2br(htmlspecialchars($body))
             . "<br>";
     }
 

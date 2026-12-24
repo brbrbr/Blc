@@ -15,9 +15,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Checker;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 use Blc\Component\Blc\Administrator\Blc\BlcModule;
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface;
 use Blc\Component\Blc\Administrator\Table\LinkTable;
@@ -29,8 +28,14 @@ class BlcCheckerPre extends BlcModule implements BlcCheckerInterface
     use BlcSplitOptionTrait;
 
 
-
+    /**
+     * @var array
+     */
     protected $ignoreHosts;
+    /**
+     * @var string
+     * regular expresion
+     */
     protected $ignorePaths;
 
     protected function init(): void
@@ -46,7 +51,7 @@ class BlcCheckerPre extends BlcModule implements BlcCheckerInterface
 
         if ($ignorePaths) {
             $ignorePaths = array_map(
-                fn ($item) => strtr($item, ['#' => '\\#']),
+                fn ($item) => preg_quote($item, '#'),
                 $ignorePaths
             );
             $this->ignorePaths = '(' . implode('|', $ignorePaths) . ')';
@@ -65,7 +70,10 @@ class BlcCheckerPre extends BlcModule implements BlcCheckerInterface
         }
         return false;
     }
-    protected function isIgnoredPath($path)
+    /**
+     * @param string $path
+     */
+    protected function isIgnoredPath(string $path)
     {
         $path = trim(strtolower((string) $path));
         if ($path && $this->ignorePaths) {
@@ -90,15 +98,13 @@ class BlcCheckerPre extends BlcModule implements BlcCheckerInterface
         }
         $host   = $parsed->getHost() ?? '';
         if ($this->isIgnoredHost($host)) {
-            // phpcs:disable Generic.Files.LineLength
+
             return $this->componentConfig->get('ignore_hosts_action') == 1 ? self::BLC_CHECK_TRUE : self::BLC_CHECK_IGNORE;
-            // phpcs:enable Generic.Files.LineLength
         }
         $path = $parsed->getPath() ?? '';
         if ($this->isIgnoredPath($path)) {
-            // phpcs:disable Generic.Files.LineLength
+
             return $this->componentConfig->get('ignore_paths_action') == 1 ? self::BLC_CHECK_TRUE : self::BLC_CHECK_IGNORE;
-            // phpcs:enable Generic.Files.LineLength
         }
         return  self::BLC_CHECK_FALSE;
     }

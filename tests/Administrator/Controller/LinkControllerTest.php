@@ -29,11 +29,11 @@ use PHPUnit\Framework\Attributes;
  * @since       4.2.0
  */
 
-// phpcs:disable PSR1.Files.SideEffects
+
 if (! \defined('JPATH_COMPONENT')) {
     \define('JPATH_COMPONENT', JPATH_ROOT . '/administrator/components/com_blc');
 }
-// phpcs:enable PSR1.Files.SideEffects
+
 
 #[Attributes\CoversClass(LinkController::class)]
 class LinkControllerTest extends UnitTestCase
@@ -81,6 +81,10 @@ class LinkControllerTest extends UnitTestCase
         ];
     }
 
+    /**
+     * @param string $url
+     * @param bool $result
+     */
 
     #[Attributes\DataProvider('linkProvider')]
     public function testLink($url, $result)
@@ -103,7 +107,7 @@ class LinkControllerTest extends UnitTestCase
         $this->assertFalse($ret);
     }
 
-    public function executeReplace($newurl, int $id = 0)
+    public function executeReplace(string $newurl, int $id = 0)
     {
         $token = Session::getFormToken();
         $this->getApplication()->getInput()->post->set($token, 1);
@@ -139,6 +143,7 @@ class LinkControllerTest extends UnitTestCase
 
     public function testEditAltNoInstance()
     {
+        $this->clearMessageQueue();
         $this->executeEditAlt(0, []);
         $this->assertMessageQueue('warning', empty: Text::_('COM_BLC_INVALID_INSTANCE'));
         $this->assertMessageQueue('success', empty: true);
@@ -146,8 +151,10 @@ class LinkControllerTest extends UnitTestCase
 
     public function testEditAltNoAlt()
     {
-        $this->executeEditAlt(1, []);
-        $this->assertMessageQueue('warning', empty: Text::_('COM_BLC_LINKS_NO_ALT_SPECIFIED'));
+        $linkObject = $this->getSomeLinkId('img', fields: ['fulltext', 'introtext']);
+        $this->clearMessageQueue();
+        $this->executeEditAlt($linkObject->instance_id, []);
+        $this->assertMessageQueue('warning', empty: Text::_('COM_BLC_LINKS_NO_ALT_SPECIFIED'), msg: "ID: {$linkObject->instance_id}");
         $this->assertMessageQueue('success', empty: true);
     }
     public function testEditAltNoValidInstance()
@@ -203,6 +210,7 @@ class LinkControllerTest extends UnitTestCase
 
     public function testCanNotReplace()
     {
+        /** @disregard */
         $this->getApplication()->getMessageQueue(true);
         $newurl = 'https://phpunit.invalid/new-link"bla/' . uniqid();
         $this->executeReplace($newurl);

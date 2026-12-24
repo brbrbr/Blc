@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Plugin\Blc\Provider\Extension;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface;
 use Blc\Component\Blc\Administrator\Table\LinkTable;
@@ -31,7 +30,7 @@ final class YoutubeChecker extends OEmbedChecker implements BlcCheckerInterface
      */
     protected static ?\Blc\Component\Blc\Administrator\Blc\BlcModule $instance = null;
 
-    private const YOUTUBE_API_HOST  = 'https://youtube.googleapis.com';
+    private const string YOUTUBE_API_HOST  = 'https://youtube.googleapis.com';
 
     protected function getProvider($url)
     {

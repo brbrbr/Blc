@@ -37,9 +37,9 @@ class BlcComponentTest extends UnitTestCase
         $component = $this->container->get(ComponentInterface::class);
         $component->boot($this->container);
         $this->assertInstanceOf(BlcComponent::class, $component);
-
         unset($component);
     }
+
     public function testgetHelpLink()
     {
 

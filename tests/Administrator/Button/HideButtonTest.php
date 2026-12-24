@@ -41,9 +41,9 @@ class HideButtonTest extends UnitTestCase
         ];
     }
     #[Attributes\DataProvider('labelProvider')]
-    public function testHideButton($working, $expectedLabel)
+    public function testHideButton(?int $working, string $expectedLabel)
     {
-        $n        =   rand(1, 1000);
+        $n        =   random_int(1, 1000);
         $id       = 'testing-' . $n;
         $options  = [
             'task_prefix' => 'links.',
@@ -51,7 +51,7 @@ class HideButtonTest extends UnitTestCase
             'id'          => $id,
         ];
         //working / row
-        $buttonHtml = (new HideButton())->render($working, $n, $options, '', '');
+        $buttonHtml = (new HideButton())->render($working, $n, $options);
         $this->assertStringContainsString(
             Text::_($expectedLabel),
             $buttonHtml,

@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Model;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Blc\Component\Blc\Administrator\Helper\BlcHelper;
@@ -145,7 +144,7 @@ class LinkModel extends BaseDatabaseModel
      * returns a plugin instance if it implements the BlcExtractInterface
      */
 
-    public function getPlugin($sourcePlugin): BlcExtractInterface|false|null
+    public function getPlugin(string $sourcePlugin): BlcExtractInterface|false|null
     {
 
         if (!PluginHelper::isEnabled('blc', $sourcePlugin)) {
@@ -292,9 +291,7 @@ class LinkModel extends BaseDatabaseModel
     public function getSynch(?int $id = null, int $limit = 25, ?string $plugin = null): array
     {
 
-        if ($id === null) {
-            $id    = $this->getItem()->id;
-        }
+        $id ??= $this->getItem()->id;
 
         $db    = $this->getDatabase();
         $query = $db->getQuery(true);

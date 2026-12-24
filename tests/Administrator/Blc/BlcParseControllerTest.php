@@ -137,6 +137,7 @@ class BlcParseControllerTest extends UnitTestCase
     {
         $this->expectException(\TypeError::class);
         $BlcParseController = $this->getBlcParseController();
+        /** @disregard */
         $BlcParseController->registerParser($this);
     }
 
@@ -144,6 +145,7 @@ class BlcParseControllerTest extends UnitTestCase
     {
         $this->expectException(\Error::class);
         $BlcParseController = $this->getBlcParseController();
+        /** @disregard */
         $BlcParseController->registerParser(static::class);
     }
 

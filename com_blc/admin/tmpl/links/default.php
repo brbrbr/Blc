@@ -37,7 +37,7 @@ if ($this->showInstances) {
     $linkModel = $this->getModel();
 }
 
-// phpcs:disable Generic.Files.LineLength
+
 ?>
 <form action="<?php echo Route::_('index.php?option=com_blc&view=links'); ?>" method="post" name="adminForm" id="adminForm">
     <div class="row">
@@ -45,7 +45,7 @@ if ($this->showInstances) {
             <div id="j-main-container" class="j-main-container clearfix">
                 <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 
-            
+
                 <?php
                 if ($this->items) {
                     ?>
@@ -82,7 +82,7 @@ if ($this->showInstances) {
                                     </td>
                                     <td class="text-center">
                                         <?php
-                                        $detailsLink = Route::_('index.php?option=com_blc&task=link.view&id=' . (int) $item->id);
+                                            $detailsLink = Route::_('index.php?option=com_blc&task=link.view&id=' . (int) $item->id);
                                 ?>
                                         <a href="<?= $detailsLink; ?>">
                                             <?= BlcHelper::responseCode($item->http_code ?? 0); ?>
@@ -95,9 +95,9 @@ if ($this->showInstances) {
                                 $broken   = (bool)$item->broken;
                                 $redirect = (bool)($item->redirect_count != 0);
                                 $options  = [
-                                'task_prefix' => 'links.',
-                                'disabled'    => false,
-                                'id'          => 'working-' . $item->id,
+                                    'task_prefix' => 'links.',
+                                    'disabled'    => false,
+                                    'id'          => 'working-' . $item->id,
                                 ];
 
                                 $state = match (true) {
@@ -110,40 +110,40 @@ if ($this->showInstances) {
                                 };
 
                                 echo (new BrokenButton())
-                                ->render($state, $i, $options, '', '');
+                                    ->render($state, $i, $options);
 
                                 echo '<br>';
 
                                 $options = [
-                                'task_prefix' => 'links.',
-                                'disabled'    => false,
-                                'id'          => 'hide-' . $item->id,
+                                    'task_prefix' => 'links.',
+                                    'disabled'    => false,
+                                    'id'          => 'hide-' . $item->id,
                                 ];
 
                                 echo (new HideButton())
-                                ->render((int) $item->working, $i, $options, '', '');
+                                    ->render((int) $item->working, $i, $options);
 
 
                                 $options = [
-                                'task_prefix' => 'links.',
-                                'disabled'    => false,
-                                'id'          => 'working-' . $item->id,
+                                    'task_prefix' => 'links.',
+                                    'disabled'    => false,
+                                    'id'          => 'working-' . $item->id,
                                 ];
                                 echo (new WorkingButton())
-                                ->render((int) $item->working, $i, $options, '', '');
+                                    ->render((int) $item->working, $i, $options);
                                 ?>
                                         <?php
 
 
 
-                                    $options = [
+                                $options = [
                                     'task_prefix' => 'links.',
                                     'disabled'    => false,
                                     'id'          => 'ignore-' . $item->id,
-                                    ];
+                                ];
 
                                 echo (new IgnoreButton())
-                                ->render((int) $item->working, $i, $options, '', '');
+                                    ->render((int) $item->working, $i, $options);
 
 
 
@@ -179,16 +179,17 @@ if ($this->showInstances) {
                             <?php endforeach; ?>
                         </tbody>
                     </table>
-                    <?php
+                <?php
                 } else {
                     ?>
-                      <div class="clearfix  border text-warning p-3">
-                    <h2>No links Found for this selection</h2>
-                    <?php
-                    $model               = $this->getModel();
+                    <div class="clearfix  border text-warning p-3">
+                        <h2>No links Found for this selection</h2>
+                        <?php
+                            $model               = $this->getModel();
                     echo $model->getEmptyInfo();
-                    ?></div>
-                    <?php
+                    ?>
+                    </div>
+                <?php
                 }
 
 

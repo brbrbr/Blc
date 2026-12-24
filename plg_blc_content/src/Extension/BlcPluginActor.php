@@ -34,9 +34,8 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtractInterface, DatabaseAwareInterface, BlcSetAltInterface
 {
@@ -49,10 +48,10 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     }
 
 
-    private const HELPLINK    = 'https://brokenlinkchecker.dev/extensions/plg-blc-content';
-    protected $catids         = [];
-    protected string $context = 'com_content.article';
-    private $replacedUrls     = [];
+    private const string HELPLINK    = 'https://brokenlinkchecker.dev/extensions/plg-blc-content';
+    protected $catids                = [];
+    protected string $context        = 'com_content.article';
+    private $replacedUrls            = [];
 
     protected array $canSetAltFields = [
         'fulltext'                            => BlcSetAltInterface::BLC_REPLACE_ALT_PARSER,
@@ -63,6 +62,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     ];
 
     protected $allowLegacyListeners = false;
+    /** @var \Joomla\Registry\Registry */
     protected $componentConfig;
     protected $primary = 'id';
 
@@ -86,9 +86,12 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
             'onBlcCheckerRequest'     => 'onBlcCheckerRequest',
         ];
     }
-
+    /**
+     * @param \Blc\Component\Blc\Administrator\Event\BlcCheckerRequestEvent $event
+     */
     public function onBlcCheckerRequest($event): void
     {
+
         $checker        = $event->getItem();
         $contentChecker = ContentChecker::getInstance();
         $contentChecker->setParams($this->params);
@@ -194,11 +197,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
         if ($update) {
             if (!$table->check()) {
-                throw new GenericDataException($table->getError(), 500);
-            }
-
-            if (!$table->store()) {
-                throw new GenericDataException($table->getError(), 500);
+                throw new GenericDataException(\sprintf("Unable to check Table in %s:::%s", self::class, __FUNCTION__), 500);
+            } elseif (!$table->store()) {
+                throw new GenericDataException(\sprintf("Unable to store Table in %s:::%s", self::class, __FUNCTION__), 500);
             }
 
             $this->replacedUrls[] = $newAlt;
@@ -313,11 +314,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
 
         if ($update) {
             if (!$table->check()) {
-                throw new GenericDataException($table->getError(), 500);
-            }
-
-            if (!$table->store()) {
-                throw new GenericDataException($table->getError(), 500);
+                throw new GenericDataException(\sprintf("Unable to check Table in %s:::%s", self::class, __FUNCTION__), 500);
+            } elseif (!$table->store()) {
+                throw new GenericDataException(\sprintf("Unable to store Table in %s:::%s", self::class, __FUNCTION__), 500);
             }
             $this->replacedUrls[] = $newUrl;
             $reparse              = true;
@@ -432,7 +431,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     }
 
 
-    protected function parseContainerFields($row): void
+    protected function parseContainerFields(object $row): void
     {
         $id         = $row->id;
         $synchTable = $this->getItemSynch($id);

@@ -117,7 +117,7 @@ class BlcHelperTest extends UnitTestCase
     public function testsetLastAction()
     {
         $ajaxEvent = __FUNCTION__;
-        $who       = __CLASS__;
+        $who       = self::class;
         $expected  = BlcHelper::setLastAction($who, $ajaxEvent);
         $transient = "Cron {$ajaxEvent}";
         $stored    = BlcTransientManager::getInstance()->get($transient, true);

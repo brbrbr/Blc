@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Helper;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Joomla\CMS\String\PunycodeHelper;
 use Joomla\Uri\Uri;
@@ -28,7 +27,7 @@ class UrlHelper extends PunycodeHelper
 {
     public const PUNYCODE_PREFIX = 'xn--';
 
-    private const VALID_URI_PARTS = ['path', 'fragment', 'query', 'queryarray'];
+    private const array VALID_URI_PARTS = ['path', 'fragment', 'query', 'queryarray'];
 
     /**
      * Convert hostname to Punycode format

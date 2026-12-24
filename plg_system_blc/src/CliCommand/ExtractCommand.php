@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Plugin\System\Blc\CliCommand;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcMessages;
 use Blc\Component\Blc\Administrator\Blc\BlcMutex;
@@ -104,11 +103,11 @@ class ExtractCommand extends AbstractCommand
 
 
         $arguments =
-        [
-            'action' => 'extract',
-            'client' => 'CLI',
-            'format' => 'email',
-        ];
+            [
+                'action' => 'extract',
+                'client' => 'CLI',
+                'format' => 'email',
+            ];
         $event = new BlcReportEvent('onBlcReport', $arguments);
         $this->getApplication()->getDispatcher()->dispatch('onBlcReport', $event);
 

@@ -15,9 +15,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Traits;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcMessages;
 use Blc\Component\Blc\Administrator\Blc\BlcParseController;
@@ -59,7 +58,7 @@ trait BlcExtractTrait
         };
     }
 
-    protected function checkCanReplaceLink($oldUrl, $messageLinks): bool
+    protected function checkCanReplaceLink(string $oldUrl, string $messageLinks): bool
     {
         if ($this->pluginCanReplaceLink()) {
             return true;
@@ -93,7 +92,7 @@ trait BlcExtractTrait
 
     protected function getContainerTable()
     {
-        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, __CLASS__));
+        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, self::class));
     }
 
     /**
@@ -117,7 +116,7 @@ trait BlcExtractTrait
 
     public function getViewLink($instance): string
     {
-        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, __CLASS__));
+        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, self::class));
     }
 
     /**
@@ -127,7 +126,7 @@ trait BlcExtractTrait
     public function getEditLink($instance): string
     {
 
-        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, __CLASS__));
+        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, self::class));
     }
 
     /**
@@ -165,7 +164,7 @@ trait BlcExtractTrait
 
     protected function parseContainerFields($rows): void
     {
-        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, __CLASS__));
+        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, self::class));
     }
     //this is the default Extract execution for normal database based extractors.
     public function onBlcExtract(BlcExtractEvent $event): void
@@ -298,7 +297,7 @@ trait BlcExtractTrait
      * mainly used in tests
      * @param int $id
      * @since 25.44.7545
-     * 
+     *
      */
     protected function cleanupSynchId(int $id)
     {
@@ -361,7 +360,7 @@ trait BlcExtractTrait
 
     protected function getQuery(bool $idOnly = false): DatabaseQuery
     {
-        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, __CLASS__));
+        throw new \RuntimeException(\sprintf("Method %s in class %s must be overriden", __METHOD__, self::class));
     }
 
 
@@ -398,9 +397,9 @@ trait BlcExtractTrait
             $this->getApplication()->enqueueMessage(Text::sprintf('COM_BLC_EXECUTION_FAILED', __METHOD__, $this->_name, $e->getMessage()), 'error');
         }
     }
-    protected function cleanField($field)
+    protected function cleanField(string $field)
     {
-        return strtolower(explode('.', (string) $field)[0]);
+        return strtolower(explode('.', $field)[0]);
     }
 
     protected function processText(string|array $text, string|int $fieldName, int $synchId): array

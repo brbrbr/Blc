@@ -29,9 +29,8 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\DatabaseQuery;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtractInterface, DatabaseAwareInterface
 {
@@ -39,17 +38,17 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     use DatabaseAwareTrait;
     use BlcExtractTrait;
 
-    private const HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-blc-menu';
-   
+    private const string HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-blc-menu';
+
     protected $autoloadLanguage = true;
     protected $catids           = [];
     protected string $context   = 'com_menus.item';
     private $replacedUrls       = [];
-    protected $primary          = 'id'; 
-    
+    protected $primary          = 'id';
+
     /**
      *  @var \Joomla\Registry\Registry
-     */ 
+     */
     protected $componentConfig;
     protected $allowLegacyListeners = false;
     public function __construct(array $config = [])
@@ -70,7 +69,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     }
 
 
-    protected function getContainerTable() : ?MenuTable
+    protected function getContainerTable(): ?MenuTable
     {
         try {
             $db    = $this->getDatabase();
@@ -137,11 +136,9 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
         }
         if ($update) {
             if (!$table->check()) {
-                throw new GenericDataException($table->getError(), 500);
-            }
-
-            if (!$table->store()) {
-                throw new GenericDataException($table->getError(), 500);
+                throw new GenericDataException(\sprintf("Unable to check Table in %s:::%s", self::class, __FUNCTION__), 500);
+            } elseif (!$table->store()) {
+                throw new GenericDataException(\sprintf("Unable to store Table in %s:::%s", self::class, __FUNCTION__), 500);
             }
             $this->replacedUrls[] = $newUrl;
             $this->parseContainer($instance->container_id);
@@ -155,9 +152,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
                 // should be cleared as we reach this point by the parseContainer above
             } else {
                 Factory::getApplication()->enqueueMessage(
-                    // phpcs:disable Generic.Files.LineLength
                     Text::sprintf('PLG_BLC_ANY_REPLACE_FIELD_ERROR', $link->url, $field, $messageLinks, Text::_('PLG_BLC_ANY_REPLAC_NOT_IMPLEMENTEDE_ERROR')),
-                    // phpcs:enable Generic.Files.LineLength
                     'warning'
                 );
             }
@@ -227,7 +222,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
         $query->extendWhere('AND', $wheres, 'OR');
     }
 
-    protected function parseContainerFields($row): void
+    protected function parseContainerFields(object $row): void
     {
         $id = $row->id;
 

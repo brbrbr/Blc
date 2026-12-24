@@ -30,15 +30,14 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Application\AfterInitialiseEvent;
-use Joomla\CMS\MVC\Model\ModelInterface;
 use Joomla\CMS\Event\Model;
 use Joomla\CMS\Extension\DummyPlugin;
 use Joomla\CMS\Extension\ExtensionHelper;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Input\Input;
 use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\LanguageFactoryInterface;
+use Joomla\CMS\MVC\Model\ModelInterface;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
@@ -81,7 +80,9 @@ abstract class UnitTestCase extends TestCase
 
         return $this->container;
     }
-
+    /**
+     * @return CMSApplicationInterface
+     */
     public function getApplication()
     {
         return $this->app;
@@ -101,18 +102,14 @@ abstract class UnitTestCase extends TestCase
     {
         $this->initApplication();
     }
-
+    /**
+     * @return CMSApplicationInterface
+     */
 
     protected function getApplicationWithoutExit()
     {
 
-        if ($this->container->has(Input::class) !== false) {
-            $input = $this->container->get(Input::class);
-        } else {
-            $input = new Input();
-        }
-
-        $app =  new class($input, $this->container->get('config'), null, $this->container) extends CMSApplication {
+        $app =  new class (config: $this->container->get('config'), container: $this->container) extends CMSApplication {
             public function close($code = 0)
             {
                 return $code;
@@ -122,17 +119,6 @@ abstract class UnitTestCase extends TestCase
             {
                 // Initialise the application
                 $this->initialiseApp();
-
-
-
-                // Route the application
-                //  $this->route();
-
-                // Mark afterRoute in the profiler.
-
-
-
-
                 // Dispatch the application
                 $this->dispatch();
             }
@@ -316,7 +302,7 @@ abstract class UnitTestCase extends TestCase
         $queue = $this->app->getMessageQueue();
 
         if ($type) {
-            $typed = array_filter($queue, fn($item) => $item['type'] == $type);
+            $typed = array_filter($queue, fn ($item) => $item['type'] == $type);
             $typed = array_column($typed, 'message');
 
             return $typed;
@@ -326,6 +312,7 @@ abstract class UnitTestCase extends TestCase
 
     protected function clearMessageQueue()
     {
+        /** @disregard */
         $this->app->getMessageQueue(true);
         BlcMessages::resetInstance();
     }
@@ -478,7 +465,7 @@ abstract class UnitTestCase extends TestCase
 
 
 
-    protected function loadLinkItem($url, $create = true, int|bool $http_code = HTTPCODES::BLC_CHECK_UNSET, $config = [])
+    protected function loadLinkItem(string $url, bool $create = true, int|bool $http_code = HTTPCODES::BLC_CHECK_UNSET, $config = [])
     {
         $linkItem = new LinkTable($this->getDatabase(), $this->getDispatcher());
         $linkItem->load([
@@ -670,6 +657,9 @@ abstract class UnitTestCase extends TestCase
 
         return $synchItem;
     }
+    /**
+     * @param \Joomla\Database\QueryInterface $query
+     */
     private function dump($query)
     {
 
@@ -715,16 +705,24 @@ abstract class UnitTestCase extends TestCase
     {
         $synchItem = new SynchTable($this->getDatabase(), $this->getDispatcher());
         $pks       = [];
+
         if ($container_id) {
             $pks['container_id'] = $container_id;
         }
+        $pks['plugin_name'] = $this->element ?? '';
+
         if ($synch_id) {
             $pks['id'] = $synch_id;
         }
-        $synchItem->load($pks);
 
-        $synchItem->last_synch = $date ?? Factory::getDate('01-01-2021')->toSql();
-        $synchItem->store();
+        $synchItem->load($pks);
+        $pks['last_synch'] =  $date ?? Factory::getDate('01-01-2021')->toSql();
+        ;
+
+
+
+
+        $synchItem->save($pks);
     }
 
     protected function getSomeLinkQuery(string $parser = 'href', string $plugin = 'content', array $fields = ['fulltext', 'introtext'], $destination = '', ?string $linkPattern = null, int $container_id = 0)
@@ -859,7 +857,10 @@ abstract class UnitTestCase extends TestCase
 
         return $linkItem;
     }
-
+    /**
+     * @param string $field
+     * @param string $parser
+     */
 
     protected function assertReplaceLink($field, $parser)
     {
@@ -985,7 +986,7 @@ abstract class UnitTestCase extends TestCase
         $synch      = $model->getSynch($linkItem->id, plugin: $plugin);
         $this->assertNotEmpty($synch);
         $unique     = uniqid();
-        $code       = floor(rand(200, 999));
+        $code       =random_int(200, 999);
 
         $newUrl            = "https://phpunit-replaced.$code.invalid/replaced-$unique";
         $row               = end($synch);
@@ -1014,7 +1015,7 @@ abstract class UnitTestCase extends TestCase
         $synch      = $model->getSynch($linkItem->id, plugin: $plugin);
         $this->assertNotEmpty($synch);
         $unique        = uniqid();
-        $code          = floor(rand(200, 999));
+        $code          = random_int(200, 999);
         $newUrl        = "https://phpunit-replaced.$code.invalid/replaced-$unique";
         $linkItem->url = $newUrl . '-old';
 
@@ -1048,7 +1049,7 @@ abstract class UnitTestCase extends TestCase
             $this->assertNotEmpty($synch);
         }
         $unique     = uniqid();
-        $code       = floor(rand(200, 999));
+        $code       = random_int(200, 999);
 
         $newUrl ??= "https://phpunit-replaced.$code.invalid/replaced-$unique";
 
@@ -1075,12 +1076,12 @@ abstract class UnitTestCase extends TestCase
 
 
     /**
-     * @param string  $itemString
-     * @return array[
-     *  'itemString' => string,
-     *  'links' => array,
-     *  'anchors' => array
-     * ]
+     * @param string $itemString
+     * @return array{
+     *     itemString: string,
+     *     link: array,
+     *     anchors: array
+     * }
      */
 
 
@@ -1095,7 +1096,7 @@ abstract class UnitTestCase extends TestCase
 
         $itemString = (string)  preg_replace_callback(
             '#phpunit.(text|jpg|png|invalid)#',
-            fn($m) => 'phpunit-' . uniqid() . '.200.' . $m[1],
+            fn ($m) => 'phpunit-' . uniqid() . '.200.' . $m[1],
             $itemString
         );
 
@@ -1114,7 +1115,7 @@ abstract class UnitTestCase extends TestCase
         $url_regexp =  '#(?:https?://[^" {}>\']+)#';
         preg_match_all($url_regexp, $itemString, $m);
 
-        $links = array_map(fn($e) => rtrim(stripslashes($e), '\\'), $m[0]);
+        $links = array_map(fn ($e) => rtrim(stripslashes($e), '\\'), $m[0]);
 
         $links = array_filter(array_unique($links));
         return ['itemString' => $itemString, 'link' => $links, 'anchors' => $anchors];
@@ -1262,8 +1263,12 @@ abstract class UnitTestCase extends TestCase
         $this->assertOnContentChangeState($model);
         $this->ensureExtracted($plugin);
     }
-
-    protected function assertOnContentAfterSave($model)
+    /**
+     * @param ModelInterface  $model
+     *
+     * this mimics the save function in the admin model where all values are strings
+     */
+    protected function assertOnContentAfterSave(ModelInterface $model)
     {
 
         $this->clearMessageQueue();
@@ -1284,7 +1289,13 @@ abstract class UnitTestCase extends TestCase
         $this->assertMessageQueue('info', $messagePart);
     }
 
-    protected function assertOnContentChangeState($model)
+    /**
+     * @param ModelInterface  $model
+     *
+     * this mimics the save function in the admin model where all values are strings
+     */
+
+    protected function assertOnContentChangeState(ModelInterface $model)
     {
 
         $this->clearMessageQueue();
@@ -1304,9 +1315,13 @@ abstract class UnitTestCase extends TestCase
         $messagePart = "{$this->context} {$table->id} action: ondelete";
         $this->assertMessageQueue('info', $messagePart);
     }
+    /**
+     * @param ModelInterface  $model
+     *
+     * this mimics the save function in the admin model where all values are strings
+     */
 
-
-    public function assertOnContentAfterDelete($model)
+    public function assertOnContentAfterDelete(ModelInterface $model)
     {
 
         $this->ensureExtracted();
@@ -1328,10 +1343,11 @@ abstract class UnitTestCase extends TestCase
         $this->assertMessageQueue('info', $messagePart);
     }
     /**
+     * @param ModelInterface  $model
      *
      * this mimics the save function in the admin model where all values are strings
      */
-    protected function getSavedTestTable($model)
+    protected function getSavedTestTable(ModelInterface $model)
     {
         $table      = $model->getTable();
         $tableName  = $table->getTableName();
@@ -1357,14 +1373,18 @@ abstract class UnitTestCase extends TestCase
             }
             return $item;
         }, $data);
-        $data = array_filter($data, fn($item) => !\is_null($item));
+        $data = array_filter($data, fn ($item) => !\is_null($item));
 
 
         $table->bind($data);
         return $table;
     }
-
-    protected function assertTestHtml($model, object $item, $pks = [])
+    /**
+     * @param ModelInterface  $model
+     *
+     * this mimics the save function in the admin model where all values are strings
+     */
+    protected function assertTestHtml(ModelInterface $model, object $item, $pks = [])
     {
 
 
@@ -1411,7 +1431,7 @@ abstract class UnitTestCase extends TestCase
         return $links;
     }
 
-    protected function assertTestPage($model, string $titlePrefix = '')
+    protected function assertTestPage(\Joomla\CMS\MVC\Model\BaseModel $model, string $titlePrefix = '')
     {
 
         $templateTitle = ($titlePrefix ?: JTEST_TITLE) . ' Template';
@@ -1542,7 +1562,7 @@ abstract class UnitTestCase extends TestCase
         $this->assertStringStartsWith('<a', $html);
     }
 
-    protected function assertExtractfromSource($class, $source, $expected)
+    protected function assertExtractfromSource(string $class, string $source, string $expected)
     {
         //this test does not care about the validitie of te links.
         $parser =  $class::getInstance();
@@ -1551,7 +1571,7 @@ abstract class UnitTestCase extends TestCase
         $this->assertContains($expected, array_column($links, 'url'), 'Links found: ' . json_encode($links, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     }
 
-    protected function assertReplaceInSource($class, $source, $oldUrl, $ext = '', ?string $newUrl = null)
+    protected function assertReplaceInSource(string $class, string $source, string $oldUrl, string $ext = '', ?string $newUrl = null)
     {
         $this->assertExtractfromSource($class, $source, $oldUrl);
         $newUrl ??= $this->getRandomLink($ext);
@@ -1579,13 +1599,19 @@ abstract class UnitTestCase extends TestCase
         return $checker;
     }
 
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+
     protected function testBootPluginService()
     {
+
         $provider = include(JPATH_ROOT . "/plugins/{$this->folder}/{$this->element}/services/provider.php");
         $provider->register($this->container);
         $plugin = $this->container->get(PluginInterface::class);
         $this->assertInstanceOf(PluginInterface::class, $plugin);
-
         $this->container->set(PluginInterface::class, null); //remove
+        $has = $this->container->has(PluginInterface::class);
+        $this->assertFalse($has);
     }
 }

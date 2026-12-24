@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Table;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Blc\Component\Blc\Administrator\Blc\BlcTable;
@@ -62,10 +61,10 @@ class LinkTable extends BlcTable implements \Stringable
      * @since  24.44.0
      */
     private string $toCheck = '';
-    // phpcs:enable PSR2.Classes.PropertyDeclaration
-    // phpcs:disable PSR2.Classes.PropertyDeclaration.Underscore
+
+
     protected $_tbl_keys = ['id', 'md5sum'];
-    // phpcs:enable PSR2.Classes.PropertyDeclaration.Underscore
+
 
     //table columns
     public int $id                             = 0;
@@ -150,7 +149,7 @@ class LinkTable extends BlcTable implements \Stringable
     {
         $this->{$name} = match ($name) {
             'typeAlias', 'toCheck' => $value,
-            default => throw new \RuntimeException(Text::sprintf('COM_BLC_CANNOT_SET_UNDEFINED_PROPERTY', $name, json_encode($value), __METHOD__)),
+            default                => throw new \RuntimeException(Text::sprintf('COM_BLC_CANNOT_SET_UNDEFINED_PROPERTY', $name, json_encode($value), __METHOD__)),
         };
     }
 
@@ -158,7 +157,7 @@ class LinkTable extends BlcTable implements \Stringable
      * @since 25.44.7269
      *
      */
-    public function __unset($name): void
+    public function __unset(string $name): void
     {
         switch ($name) {
             default:
@@ -257,7 +256,6 @@ class LinkTable extends BlcTable implements \Stringable
     }
 
     /**
-     * @param string $url
      *
      * @return string
      *
@@ -285,7 +283,7 @@ class LinkTable extends BlcTable implements \Stringable
         $this->setPreferedInternal();
         return $this->internal_url;
     }
-    protected function isAllowedScheme($scheme): bool
+    protected function isAllowedScheme(string $scheme): bool
     {
         return \in_array(strtolower((string) $scheme), ['http', 'https', '']);
     }
@@ -480,7 +478,7 @@ class LinkTable extends BlcTable implements \Stringable
         }
 
         if (empty($this->url)) {
-            throw new \RuntimeException(Text::sprintf('COM_BLC_CANNOT_EMPTY_URL', __CLASS__, __METHOD__));
+            throw new \RuntimeException(Text::sprintf('COM_BLC_CANNOT_EMPTY_URL', self::class, __METHOD__));
         }
 
 
@@ -569,7 +567,7 @@ class LinkTable extends BlcTable implements \Stringable
         parent::reset();
     }
 
-    private function checkDate(&$date): void
+    private function checkDate(string &$date): void
     {
 
         try {

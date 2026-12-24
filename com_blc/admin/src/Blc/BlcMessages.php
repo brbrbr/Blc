@@ -15,16 +15,12 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Blc;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 
 
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
-
-// phpcs:enable PSR1.Files.SideEffects
-
 
 class BlcMessages extends BlcModule
 {

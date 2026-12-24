@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Service\Html;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Button\TooltipButton;
 use Blc\Component\Blc\Administrator\Event\BlcInstanceDisplayEvent;
@@ -42,7 +41,7 @@ class BLC
     public const WEEK_IN_SECONDS   =  7 * self::DAY_IN_SECONDS;
     public const MONTH_IN_SECONDS  =  30 * self::DAY_IN_SECONDS;
     public const YEAR_IN_SECONDS   = 365 * self::DAY_IN_SECONDS;
-
+    /** @var \Blc\Component\Blc\Administrator\Model\LinkModel */
     private static $linkModel;
     /**
      *
@@ -165,7 +164,7 @@ class BLC
             'com_blc-linkedit',
             'com_blc/linkedit.js',
             ['version' => false],
-            ['defer'   => true],
+            ['defer' => true],
             ["jquery"]
         );
         $bar         = Factory::getContainer()->get(ToolbarFactoryInterface::class)->createToolbar('editbar');
@@ -228,7 +227,7 @@ class BLC
             'com_blc-linkedit',
             'com_blc/linkedit.js',
             ['version' => false],
-            ['defer'   => true],
+            ['defer' => true],
             ["jquery"]
         );
 

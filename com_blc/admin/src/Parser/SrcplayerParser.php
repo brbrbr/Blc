@@ -17,9 +17,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Parser;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Interface\BlcParserInterface;
 use Blc\Component\Blc\Administrator\Traits\ShortCodeAttsTrait;
@@ -37,10 +36,10 @@ class SrcplayerParser extends BlcParser implements BlcParserInterface
     protected static $instance   = null;
     protected string $parserName = 'srcplayer';
 
-    private const SRCPLAYERREGEX = '#{(?:youtube|avsplayer|vimeo)\s*([^}]+)}#i';
-    // phpcs:disable Generic.Files.LineLength
+    private const string SRCPLAYERREGEX = '#{(?:youtube|avsplayer|vimeo)\s*([^}]+)}#i';
 
-    // phpcs:enable Generic.Files.LineLength
+
+
 
 
     public function replaceInSource(string $source, string $oldUrl, string $newUrl): string

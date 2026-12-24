@@ -20,9 +20,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 final class YoothemeParser extends BlcParser implements BlcParserInterface
 {
@@ -33,30 +32,34 @@ final class YoothemeParser extends BlcParser implements BlcParserInterface
      *
      * @since   3.5
      */
-    private const PATTERN = '/^(<!-- )?(\{.*\})( -->)?$/'; //match both article as module
+    private const string PATTERN = '/^(<!-- )?(\{.*\})( -->)?$/'; //match both article as module
 
     private $contentFields = [];
     private $contentImages = [];
     private $contentLinks  = [];
     /**
      * object to hold the Filter/edit settings for each yootheme element
+     * @var object
      * @since 25.44.7589
      *
      */
     private $elementParams;
+
+    protected string $parserName = 'Yootheme';
+    private $allowedTypes        = ['fragment', 'layout'];
+    protected bool $canSetAlt    = true;
+
     /**
      * @var array
      *
      *  the type is used to detect yootheme content.
      *
      */
-    protected string $parserName = 'Yootheme';
-    private $allowedTypes        = ['fragment', 'layout'];
-    protected bool $canSetAlt    = true;
     private $yoothemeTypes;
 
     /**
      * @since 25.44.7589
+     * @param string $field
      *
      */
 
@@ -210,7 +213,7 @@ final class YoothemeParser extends BlcParser implements BlcParserInterface
 
 
 
-    private function parseYoothemeTree(&$node)
+    private function parseYoothemeTree(object|array &$node)
     {
 
 
@@ -438,7 +441,7 @@ final class YoothemeParser extends BlcParser implements BlcParserInterface
 
 
 
-    private function parseYoothemeContent($content): bool | object
+    private function parseYoothemeContent(string $content): bool | object
     {
 
         $node    = json_decode((string) $content);

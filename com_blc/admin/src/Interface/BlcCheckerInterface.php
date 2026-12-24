@@ -15,9 +15,9 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Interface;
 
-// phpcs:disable PSR1.Files.SideEffects
+
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Blc\Component\Blc\Administrator\Table\LinkTable;
@@ -90,6 +90,9 @@ interface BlcCheckerInterface
 
     public const BLC_BLOCKED_IP_CODE                           = 621;
     public const BLC_EXTERNAL_CHECKER_FAILED                   = 650;
+
+    public const BLC_SAFE_BROWSE_THREAT_CODE                   = 660;
+    public const BLC_NULL_CODE                   = 670;
 
     //this one is not used as http code but as string for the link_text field.
 

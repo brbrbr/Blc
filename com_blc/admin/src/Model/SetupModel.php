@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Model;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcTransientManager;
 use Blc\Component\Blc\Administrator\Button\TooltipButton;
@@ -132,9 +131,9 @@ class SetupModel extends BaseDatabaseModel
                         echo '<td>&nbsp;</td>';
                         continue;
                     }
-                    // phpcs:disable Generic.Files.LineLength
+
                     $task = Route::_('index.php?option=com_blc&do=delete&what=synch&plugin=' . $plugin . '&task=link.trashit&return=' . $return);
-                    // phpcs:enable Generic.Files.LineLength
+
                     $button->url($task);
                     $toolbar->appendButton($button);
                     echo '<td>' . $button->render() . '</td>';
@@ -261,7 +260,7 @@ class SetupModel extends BaseDatabaseModel
         $db      = $this->getDatabase();
 
         $notActive = "({$db->quoteName('working')} != {$active})";
-        // phpcs:disable Generic.Files.LineLength
+
         $query
             ->select("SUM(CASE WHEN {$db->quoteName('working')} = {$hidden} then 1 else 0 end) as  {$db->quoteName('hidden')}")
             ->select("SUM(CASE WHEN {$db->quoteName('working')} = {$ignore} then 1 else 0 end) as  {$db->quoteName('ignored')}")
@@ -275,7 +274,6 @@ class SetupModel extends BaseDatabaseModel
             ->select("SUM(CASE WHEN $notActive OR {$db->quoteName('internal_url')} != {$db->quote('')} then 0 else 1 end) as {$db->quoteName('external')}")
             ->select("SUM(CASE WHEN $notActive OR {$db->quoteName('http_code')} != 0  then 0 else 1 end) as {$db->quoteName('unchecked')}")
             ->select("SUM(CASE WHEN {$db->quoteName('working')}  = {$ignore} OR {$db->quoteName('http_code')} = 0  then 0 else 1 end) as {$db->quoteName('checked')}");
-        // phpcs:enable Generic.Files.LineLength
     }
     public function getCountSynch()
     {

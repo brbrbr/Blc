@@ -12,9 +12,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Table;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 use Blc\Component\Blc\Administrator\Blc\BlcTable;
 use Joomla\CMS\Factory;
@@ -23,12 +22,10 @@ use Joomla\Event\DispatcherInterface;
 
 class SynchTable extends BlcTable
 {
-    // phpcs:disable PSR2.Classes.PropertyDeclaration
-
     protected $_db               = null;
     protected $_jsonEncode       = ['data'];
 
-    // phpcs:enable PSR2.Classes.PropertyDeclaration
+
     /**
      * @var    int
      * @since  23.11.0
@@ -56,6 +53,7 @@ class SynchTable extends BlcTable
      */
     public string $last_synch        = '0000-00-00 00:00:00';
     public string $data              = '[]';
+    protected $_tbl_keys             = ['id'];
 
 
     public function __construct(DatabaseDriver $db, ?DispatcherInterface $dispatcher = null)

@@ -11,18 +11,20 @@
 
 use Joomla\CMS\Language\Text;
 
+//@codeCoverageIgnoreStart
 \defined('_JEXEC') or die('Restricted access');
+//@codeCoverageIgnoreEnd
 
 
 ?>
-    <div class="header-item blcclose ">
-        <div class="header-item-content no-link blcstatus Redirect">
-            <div class="header-item-icon">
-                <span class="blcicon fa-rotate-by icon-refresh" aria-hidden="true"></span>
-            </div>
-            <div class="header-item-text ">
-                <span aria-hidden="true" class="blcresponse short"><span class="Redirect"><?= Text::_("MOD_BLC_WAITING_SHORT");?></span></span>
-            </div>
+<div class="header-item blcclose ">
+    <div class="header-item-content no-link blcstatus Redirect">
+        <div class="header-item-icon">
+            <span class="blcicon fa-rotate-by icon-refresh" aria-hidden="true"></span>
+        </div>
+        <div class="header-item-text ">
+            <span aria-hidden="true" class="blcresponse short"><span class="Redirect"><?= Text::_("MOD_BLC_WAITING_SHORT"); ?></span></span>
         </div>
     </div>
-    <?php
+</div>
+<?php

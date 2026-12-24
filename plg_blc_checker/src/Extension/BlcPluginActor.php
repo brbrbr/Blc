@@ -8,6 +8,8 @@ declare(strict_types=1);
  *
  * @copyright 2023 - 2024 Bram Brambring (https://brambring.nl)
  * @license   GNU General Public License version 3 or later;
+ *
+ * with this plugin it is possible to chanchge the settings for a specific host
  */
 
 namespace Blc\Plugin\Blc\Checker\Extension;
@@ -17,7 +19,6 @@ use Blc\Component\Blc\Administrator\Table\LinkTable;
 use Blc\Component\Blc\Administrator\Traits\BlcExtractTrait;
 use Blc\Component\Blc\Administrator\Traits\BlcHelpTrait;
 use Blc\Component\Blc\Administrator\Traits\BlcSplitOptionTrait;
-use Blc\Component\Blc\Administrator\Traits\GetCheckerTrait;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -26,15 +27,14 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, DatabaseAwareInterface, BlcCheckerInterface
 {
     use BlcHelpTrait;
 
-    use GetCheckerTrait;
+
     use DatabaseAwareTrait;
     use BlcExtractTrait;
     use BlcSplitOptionTrait;
@@ -42,8 +42,10 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Dat
     protected $autoloadLanguage = true;
     private array $matchCache   = [];
 
-    private const HELPLINK          = 'https://brokenlinkchecker.dev/extensions/plg-blc-checker';
-    protected $allowLegacyListeners = false;
+    private const string HELPLINK          = 'https://brokenlinkchecker.dev/extensions/plg-blc-checker';
+    protected $allowLegacyListeners        = false;
+
+    /** @var \Joomla\Registry\Registry */
     protected $componentConfig;
 
     public function __construct(array $config = [])
@@ -60,7 +62,9 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Dat
             'onBlcCheckerRequest' => 'onBlcCheckerRequest',
         ];
     }
-
+    /**
+     * @param \Blc\Component\Blc\Administrator\Event\BlcCheckerRequestEvent $event
+     */
     public function onBlcCheckerRequest($event): void
     {
         $lang = Factory::getApplication()->getLanguage();

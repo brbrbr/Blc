@@ -51,7 +51,7 @@ class ImgParserTest extends UnitTestCase
     }
 
     #[Attributes\DataProvider('srcProvider')]
-    public function testCanImgSrc($oldTemplate, $expectedAnchorTemplate)
+    public function testCanImgSrc(string $oldTemplate, string $expectedAnchorTemplate)
     {
         $oldSrc    = 'https://phpunit.invalid/old.jpg';
         $newSrc    = 'https://phpunit.invalid/new.jpg';
@@ -146,7 +146,7 @@ class ImgParserTest extends UnitTestCase
         return $set;
     }
 
-    public function getCanSetAlt()
+    public function testGetCanSetAlt()
     {
         $parser         =  Parser\ImgParser::getInstance();
         $canSetAlt      = $parser->getCanSetAlt();
@@ -161,7 +161,7 @@ class ImgParserTest extends UnitTestCase
     }
 
     #[Attributes\DataProvider('altProvider')]
-    public function testCanAltImg($oldTemplate, $expectedTemplate)
+    public function testCanAltImg(string $oldTemplate, string $expectedTemplate)
     {
 
         $src            = $this->getRandomLink();

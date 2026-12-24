@@ -14,9 +14,8 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Interface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 interface BlcParserInterface
 {
@@ -50,5 +49,5 @@ interface BlcParserInterface
      * @since 25.44.7545
      *
      */
-    public function getCanSetAlt(): bool;
+    public function getCanSetAlt(string $field = ''): bool;
 }

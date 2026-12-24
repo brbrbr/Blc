@@ -20,7 +20,6 @@ use Blc\Component\Blc\Administrator\Traits\BlcHelpTrait;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseAwareTrait;
@@ -30,10 +29,9 @@ use Joomla\Event\SubscriberInterface;
 use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 
-// phpcs:enable PSR1.Files.SideEffects
+
 
 class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtractInterface
 {
@@ -41,11 +39,12 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     use BlcExtractTrait;
     use DatabaseAwareTrait;
 
-    private const HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-blc-hikashop';
+    private const string HELPLINK = 'https://brokenlinkchecker.dev/extensions/plg-blc-hikashop';
 
     protected string $primary = 'product_id';
     protected Registry $componentConfig;
     protected $replacedUrls = [];
+    /** @var Registry */
     private $hikaConfig;
     protected string $context = 'com_hikashop.product'; //actually hikashop does not trigger save events.
 
@@ -58,7 +57,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
         $this->hikaConfig ??= hikashop_config();
         /** @phpstan-ignore function.notFound */
     }
-    public function __get($name)
+    public function __get(string $name)
     {
         return match ($name) {
             'context' => $this->context,
@@ -94,16 +93,12 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
         return $db->loadObject();
     }
 
-    private function updateHikaProduct($productObject): void
+    private function updateHikaProduct(object $productObject): void
     {
         $db                              = $this->getDatabase();
         $productObject->product_modified = time();
         /** @phpstan-ignore function.notFound */
-        if (! $db->updateObject(hikashop_table('product'), $productObject, 'product_id')) {
-            // @codeCoverageIgnoreStart
-            throw new GenericDataException($db->getError(), 500);
-            // @codeCoverageIgnoreEnd
-        }
+        $db->updateObject(hikashop_table('product'), $productObject, 'product_id');
     }
     public function getViewLink($instance): string
     {
@@ -132,7 +127,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
             "index.php?option=com_hikashop&ctrl=product&task=edit&cid[]={$instance->container_id}"
         );
     }
-    private function updatefileLink($oldUrl, $newUrl, $id): bool
+    private function updatefileLink(string $oldUrl, string $newUrl, int $id): bool
     {
 
         $uploadFolder = trim(Path::clean(html_entity_decode((string) $this->hikaConfig->get('uploadfolder'))), '/');
@@ -141,8 +136,8 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
 
 
 
-        $oldFile = preg_replace("#^$uploadFolder#", '', (string) $oldUrl);
-        $newFile = preg_replace("#^$uploadFolder#", '', (string) $newUrl);
+        $oldFile = preg_replace("#^$uploadFolder#", '', $oldUrl);
+        $newFile = preg_replace("#^$uploadFolder#", '', $newUrl);
 
         if (!$oldFile) {
             return false;
@@ -303,7 +298,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
 
 
 
-    private function getFiles($id)
+    private function getFiles(int $id)
     {
 
         $db    = $this->getDatabase();

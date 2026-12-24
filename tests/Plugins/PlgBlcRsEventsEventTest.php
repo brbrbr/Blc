@@ -42,6 +42,10 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
         $this->checkPluginEnabled();
     }
 
+    /**
+     * somehow this fucks up the loaded plugings registration as listener.
+     */
+    #[Attributes\RunInSeparateProcess]
     public function testBootPluginService()
     {
         parent::testBootPluginService();
@@ -98,13 +102,11 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
         return $translation;
     }
 
-    protected function saveEvent($table)
+    protected function saveEvent(object $table)
     {
         //new PlgBlcModcustomTest();
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        if (! $db->updateObject('#__rseventspro_events', $table, 'id', false)) {
-            throw new GenericDataException($db->getError(), 500);
-        }
+        $db->updateObject('#__rseventspro_events', $table, 'id', false);
         $plugin =       $this->importPlugin(element: 'rseventsevent');
 
         $arguments =
@@ -118,13 +120,11 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
         $plugin->onBlcContainerChanged($event);
     }
 
-    protected function saveTranslation($table, $context)
+    protected function saveTranslation(object $table, string $context)
     {
         //new PlgBlcModcustomTest();
         $db    = $this->getDatabase();
-        if (! $db->updateObject('#__rseventspro_translations', $table, 'id', false)) {
-            throw new GenericDataException($db->getError(), 500);
-        }
+        $db->updateObject('#__rseventspro_translations', $table, 'id', false);
 
 
 
@@ -145,13 +145,11 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
         $plugin->onBlcContainerChanged($event);
     }
 
-    protected function saveLocation($table)
+    protected function saveLocation(object $table)
     {
         //new PlgBlcModcustomTest();
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        if (! $db->updateObject('#__rseventspro_locations', $table, 'id', false)) {
-            throw new GenericDataException($db->getError(), 500);
-        }
+        $db->updateObject('#__rseventspro_locations', $table, 'id', false);
 
         $plugin =       $this->importPlugin(element: 'rseventslocation');
 
@@ -178,7 +176,7 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
 
     public function testCanBoot()
     {
-        $this->bootPlugin(assert:true);
+        $this->bootPlugin(assert: true);
     }
 
     public function testEventExtraction()
@@ -244,8 +242,8 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
         $anchor                                                                = 'anchor-' . uniqid();
         $itemTest->value                                                       = '<p>Deze heeft een <a href="' . $link . '">' . $anchor . '</a></p>';
         $this->saveTranslation($itemTest, $reference);
-        $this->assertLinkExists($link, empty:$enabled !== 1);
-        $this->assertAnchorExists($anchor, empty:$enabled !== 1);
+        $this->assertLinkExists($link, empty: $enabled !== 1);
+        $this->assertAnchorExists($anchor, empty: $enabled !== 1);
         return $link;
     }
 

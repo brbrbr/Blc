@@ -10,9 +10,9 @@ declare(strict_types=1);
  * @license   GNU General Public License version 3 or later;
  */
 
-// phpcs:disable PSR1.Files.SideEffects
+
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
+
 
 
 use Joomla\CMS\Application\CMSApplicationInterface;
@@ -24,19 +24,14 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
-// phpcs:disable PSR12.Classes.AnonClassDeclaration
 return new class () implements
     ServiceProviderInterface {
-    // phpcs:enable PSR12.Classes.AnonClassDeclaration
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-            // phpcs:disable PSR12.Classes.AnonClassDeclaration
             new class () implements
                 InstallerScriptInterface {
-                // phpcs:enable PSR12.Classes.AnonClassDeclaration
-
                 private readonly CMSApplicationInterface $app;
                 private readonly DatabaseInterface $db;
                 /**
