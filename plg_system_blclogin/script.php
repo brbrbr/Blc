@@ -24,23 +24,42 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
-return new class () implements
+
+return new class() implements
     ServiceProviderInterface {
+
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-            new class () implements
+
+            new class() implements
                 InstallerScriptInterface {
+
                 private readonly CMSApplicationInterface $app;
                 private readonly DatabaseInterface $db;
+                          /**
+                 * Minimum  Joomla version to check
+                 *
+                 * @var    string
+                 * @since  26.54.8799
+                 */
+                private string $minimumJoomlaVersion = '6.2';
+                /**
+                 * Minimum  PHP version to check
+                 *
+                 * @var    string
+                 * @since  26.54.8799
+                 */
+                private $minimumPHPVersion = '8.4';
+
                 /**
                  * Minimum BLC Version to check.
                  *
                  * @var    string
-                 * @since  24.44.6625
+                 * @since  26.54.8799
                  */
-                private $minimumBlcVersion = '25.44.8070';
+                private $minimumBlcVersion = '26.62.8797';
 
                 public function __construct()
                 {
