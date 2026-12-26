@@ -229,7 +229,7 @@ class FilterField extends Listfield
     {
 
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query =  $db->getQuery(true);
+        $query =  $db->createQuery();
         $query->from($db->quoteName('#__blc_links', 'a'))
             ->select($db->quoteName($this->column, 'value'))
             ->select('count(*) as ' . $db->quoteName('c'))

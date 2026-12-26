@@ -60,7 +60,7 @@ class QuickiconField extends ListField
     {
 
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query =  $db->getQuery(true);
+        $query =  $db->createQuery();
         $query->from($db->quoteName('#__modules'))
             ->where($db->quoteName('published') . ' = 1')
             ->where($db->quoteName('client_id') . '  = 1')

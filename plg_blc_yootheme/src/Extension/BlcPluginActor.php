@@ -45,15 +45,10 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface
     {
 
         $instances = $event->getSubject();
-        //php 8.4 support array_any - some sites might have a polyfill
-        if (\function_exists('array_any')) {
-            $fn = 'array_any';
-        } else {
-            $fn = $this->arrayAny(...);
-        }
+       
         $parser = YoothemeParser::getInstance()->getName();
 
-        $isYootheme = $fn(
+        $isYootheme = array_any(
             $instances,
             fn ($i) => $i->parser == $parser
         );
@@ -67,22 +62,5 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface
         }
     }
 
-    /**
-     * php8.4 polyfill
-
-     *
-     * @return  $this
-     *
-     * @since  25.44.7562
-     */
-    private function arrayAny(array $array, callable $callback): bool
-    {
-        foreach ($array as $key => $value) {
-            if ($callback($value, $key)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
+   
 }

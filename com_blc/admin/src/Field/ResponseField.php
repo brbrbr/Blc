@@ -82,7 +82,7 @@ class ResponseField extends GroupedlistField
 
         $db            = Factory::getContainer()->get(DatabaseInterface::class);
 
-        $query =  $db->getQuery(true);
+        $query =  $db->createQuery();
         $query->from($db->quoteName('#__blc_links', 'a'))
             ->select($db->quoteName('a.http_code', 'value'))
             ->select('count(*) ' . $db->quoteName('c'))

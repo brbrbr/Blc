@@ -20,23 +20,19 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
 use Joomla\CMS\Language\Text;
-
+use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
-
-return new class() implements
+return new class () implements
     ServiceProviderInterface {
-
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-
-            new class() implements
+            new class () implements
                 InstallerScriptInterface {
-
                 private readonly CMSApplicationInterface $app;
                 private readonly DatabaseInterface $db;
 

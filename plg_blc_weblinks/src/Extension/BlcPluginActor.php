@@ -177,7 +177,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
 
         $db    = $this->getDatabase();
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName("a.{$this->primary}", 'id'))
             ->from('`#__weblinks` `a`')
             ->leftJoin('`#__categories`  `c` ON `c`.`id` = `a`.`catid`');
@@ -243,7 +243,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     {
         //caching? Maybe.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName("a.catid", 'catid'))
             ->select($db->quoteName("a.alias", 'alias'))
             ->select($db->quoteName("c.alias", 'calias'))

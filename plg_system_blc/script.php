@@ -48,7 +48,7 @@ return new class () implements
 
 
                     #old mysql versions don't support UPDATE SELECT FROM
-                    $query = $this->db->getquery(true);
+                    $query = $this->db->createQuery();
                     $query->select("max({$this->db->quoteName('ordering')})+1 as {$this->db->quoteName('max')}")
                         ->from($this->db->quoteName('#__extensions'))
                         ->where("{$this->db->quoteName('type')} = {$this->db->quote('plugin')}")
@@ -80,7 +80,7 @@ return new class () implements
                         //task creation will fail since there is no user.
                         return;
                     }
-                    $query = $this->db->getQuery(true);
+                    $query = $this->db->createQuery();
                     $query->select('count(*)')
                         ->from($this->db->quoteName('#__scheduler_tasks'))
                         ->where("{$this->db->quoteName('type')} = {$this->db->quote('blc.tasks')}");

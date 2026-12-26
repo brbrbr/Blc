@@ -187,7 +187,7 @@ class LinkModel extends BaseDatabaseModel
                 $do = 'truncate';
             }
             if ($do === 'orphans') {
-                $query = $db->getQuery(true);
+                $query = $db->createQuery();
                 $query->delete($db->quoteName('#__blc_synch'))
                     ->where("{$db->quoteName('#__blc_synch.plugin_name')} != {$db->quote('_Transient')}")
                     //WHERE IN AND EXISTS are basicly the same.Let's is WHERE IN since the list from #__extensions is small
@@ -214,7 +214,7 @@ class LinkModel extends BaseDatabaseModel
 
             if ($do === 'reset') {
                 if ($what == 'links') {
-                    $query = $db->getQuery(true);
+                    $query = $db->createQuery();
                     $query->update($db->quoteName('#__blc_links'))
                         //where to mix them in the recheck order?
                         //with the last_check reset to the nulldate the order would be the database order ( id )
@@ -231,7 +231,7 @@ class LinkModel extends BaseDatabaseModel
 
             if ($do === 'truncate') {
                 if ($what == 'links' || $what == 'all') {
-                    $query = $db->getQuery(true);
+                    $query = $db->createQuery();
                     //Truncate not possible with foreigh keys. And psotgresql speaks a different language
                     $query->delete($db->quoteName('#__blc_links'));
                     $message[] = $this->executequery($query, 'COM_BLC_LINKS_TABLE_TRUNCATED_MESSAGE');
@@ -240,7 +240,7 @@ class LinkModel extends BaseDatabaseModel
                 }
 
                 if ($what == 'links' || $what == 'synch' || $what == 'all') {
-                    $query = $db->getQuery(true);
+                    $query = $db->createQuery();
                     $query->delete($db->quoteName('#__blc_synch'))
                         ->where("{$db->quoteName('plugin_name')} != {$db->quote('_Transient')}");
                     $message[] = $this->executequery($query, 'COM_BLC_SYNCH_TABLE_TRUNCATED_MESSAGE');
@@ -249,7 +249,7 @@ class LinkModel extends BaseDatabaseModel
 
             if ($do === 'delete') {
                 if ($what == 'synch') {
-                    $query = $db->getQuery(true);
+                    $query = $db->createQuery();
                     $query->delete($db->quoteName('#__blc_synch'))
                         ->where($db->quoteName('plugin_name') . ' = :containerPlugin')
                         ->bind(':containerPlugin', $plugin, ParameterType::STRING);
@@ -294,7 +294,7 @@ class LinkModel extends BaseDatabaseModel
         $id ??= $this->getItem()->id;
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from($db->quoteName('#__blc_instances', 'i'))
             ->select($db->quoteName('plugin_name', 'plugin'))
             ->select($db->quoteName('container_id', 'container_id'))

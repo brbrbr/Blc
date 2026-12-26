@@ -20,25 +20,22 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
-
-return new class() implements
+return new class () implements
     ServiceProviderInterface {
-
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-
-            new class() implements
+            new class () implements
                 InstallerScriptInterface {
-
                 private readonly CMSApplicationInterface $app;
                 private readonly DatabaseInterface $db;
-                           /**
+                /**
                  * Minimum  Joomla version to check
                  *
                  * @var    string
@@ -69,7 +66,7 @@ return new class() implements
 
                 public function install(InstallerAdapter $adapter): bool
                 {
-                    $query = $this->db->getquery(true);
+                    $query = $this->db->createQuery();
                     $query->update($this->db->quoteName('#__extensions'))
                         ->set($this->db->quoteName('enabled') . ' = 1')
                         ->where($this->db->quoteName('type') . ' = ' . $this->db->quote('plugin'))
@@ -108,7 +105,7 @@ return new class() implements
                         return false;
                     }
 
-                       if (version_compare(JVERSION, $this->minimumJoomlaVersion, '<')) {
+                    if (version_compare(JVERSION, $this->minimumJoomlaVersion, '<')) {
                         Log::add(
                             Text::sprintf('JLIB_INSTALLER_MINIMUM_JOOMLA', $this->minimumJoomlaVersion),
                             Log::ERROR,
@@ -117,7 +114,7 @@ return new class() implements
                         return false;
                     }
 
-                      // Check for the minimum PHP version before continuing
+                    // Check for the minimum PHP version before continuing
                     if (version_compare(PHP_VERSION, $this->minimumPHPVersion, '<')) {
                         Log::add(
                             Text::sprintf('JLIB_INSTALLER_MINIMUM_PHP', $this->minimumPHPVersion),
@@ -149,7 +146,7 @@ return new class() implements
                 private function checkBlc(string $name): bool
                 {
 
-                    $query = $this->db->getQuery(true);
+                    $query = $this->db->createQuery();
                     $query->select($this->db->quoteName('manifest_cache'))
                         ->where($this->db->quoteName('element') . ' = ' . $this->db->quote('pkg_blc'))
                         ->from($this->db->quoteName('#__extensions'));

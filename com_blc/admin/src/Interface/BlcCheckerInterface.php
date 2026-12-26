@@ -15,7 +15,6 @@ declare(strict_types=1);
 
 namespace Blc\Component\Blc\Administrator\Interface;
 
-
 \defined('_JEXEC') or die;
 
 
@@ -61,7 +60,7 @@ interface BlcCheckerInterface
     public const BLC_FACEBOOK_PAGE_FOUND_HTTP_CODE             = 250;
     public const BLC_STATIC_FOUND_HTTP_CODE                    = 255;
     public const BLC_VALID_FIELD_HTTP_CODE                     = 256;
-    public const BLC_HSTS_HTTP_CODE                   = 301;
+    public const BLC_HSTS_HTTP_CODE                            = 301;
     public const BLC_JOOMLA_ITEM_CHANGED                       = 375;
     public const BLC_JOOMLA_ITEM_NOT_FOUND                     = 475;
     public const BLC_INVALID_FIELD_HTTP_CODE                   = 476;
@@ -92,7 +91,7 @@ interface BlcCheckerInterface
     public const BLC_EXTERNAL_CHECKER_FAILED                   = 650;
 
     public const BLC_SAFE_BROWSE_THREAT_CODE                   = 660;
-    public const BLC_NULL_CODE                   = 670;
+    public const BLC_NULL_CODE                                 = 670;
 
     //this one is not used as http code but as string for the link_text field.
 

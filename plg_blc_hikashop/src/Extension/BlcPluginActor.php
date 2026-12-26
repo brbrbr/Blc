@@ -82,7 +82,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     private function getHikaProduct(int $id)
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select("*")
             ->from($db->quoteName(hikashop_table('product')))
             /** @phpstan-ignore function.notFound */
@@ -240,7 +240,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     {
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName("a.{$this->primary}", 'id'))
             ->from($db->quoteName(hikashop_table('product'), 'a'));
         /** @phpstan-ignore function.notFound */
@@ -281,7 +281,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     protected function getUnsynchedQuery(DatabaseQuery $query)
     {
         $db    = $this->getDatabase();
-        $main  = $db->getQuery(true);
+        $main  = $db->createQuery();
         $main->select('*')
             ->from($db->quoteName('#__blc_synch', 's'))
             ->where($db->quoteName('s.container_id') . ' = ' . $db->quoteName("a.{$this->primary}"))

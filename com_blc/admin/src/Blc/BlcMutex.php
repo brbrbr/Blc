@@ -195,7 +195,7 @@ class BlcMutex extends BlcModule
      */
     private function getMysqlLock(DatabaseInterface $db, string $name, int $timeout): bool
     {
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('GET_LOCK(:name, :timeout)')
             ->bind(':name', $name, ParameterType::STRING)
             ->bind(':timeout', $timeout, ParameterType::INTEGER);
@@ -214,7 +214,7 @@ class BlcMutex extends BlcModule
     {
         $key = crc32($name);
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('pg_try_advisory_lock(:id)')
             ->bind(':id', $key, ParameterType::INTEGER);
 
@@ -252,7 +252,7 @@ class BlcMutex extends BlcModule
      */
     private function releaseMysqlLock(DatabaseInterface $db, string $name): bool
     {
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('RELEASE_LOCK(:name)')
             ->bind(':name', $name, ParameterType::STRING);
 
@@ -270,7 +270,7 @@ class BlcMutex extends BlcModule
     {
         $key = crc32($name);
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select('pg_advisory_unlock(:id)')
             ->bind(':id', $key, ParameterType::INTEGER);
 

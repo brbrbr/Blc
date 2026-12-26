@@ -65,7 +65,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     protected function getQuery(bool $idOnly = false): DatabaseQuery
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         //het is niet nodig voor elke url een eigen synchedId te maken. We doen toch altijd alles
         //omdat de kalender tabel geen modidified heeft
         //daarom misbruik ik het veld `field` in `instances` als kalelender_id
@@ -371,7 +371,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     protected function isTranslationEnabled(): bool
     {
         $db     = $this->getDatabase();
-        $query  = $db->getQuery(true);
+        $query  = $db->createQuery();
         $query->select($db->quoteName('value'))
 
             ->where($db->quoteName('name') . '= ' . $db->quote('multilanguage'))

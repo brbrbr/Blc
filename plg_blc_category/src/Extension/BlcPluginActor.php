@@ -207,7 +207,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     {
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName("a.{$this->primary}", 'id'))
             ->from('`#__categories` `a`');
         if (!$idOnly) {
@@ -284,7 +284,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     {
         $db          = $this->getDatabase();
         $wheres      = [];
-        $existsQuery = $db->getQuery(true);
+        $existsQuery = $db->createQuery();
         $existsQuery->select('1')
             ->from($db->quoteName('#__blc_synch', 's'))
             ->where($db->quoteName('s.container_id') . ' = ' . $db->quoteName("a.{$this->primary}"));

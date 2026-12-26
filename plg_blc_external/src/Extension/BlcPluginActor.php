@@ -25,15 +25,14 @@ use Blc\Component\Blc\Administrator\Traits\BlcMessageTrait;
 use Blc\Component\Blc\Administrator\Traits\GetCheckerTrait;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Date\Date;
-use Joomla\Http\HttpFactory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
+use Joomla\Http\HttpFactory;
 use Joomla\Uri\Uri;
-
 
 \defined('_JEXEC') or die;
 
@@ -58,8 +57,8 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     private const array NAME_COLUMN_NAMES = ['name', 'title', 'plaats', 'l'];
 
     // MIME types
-    private const array MIME_XML  = ['application/xml', 'text/xml'];
-    private const array MIME_HTML = ['text/html', 'sitemap/html'];
+    private const array MIME_XML   = ['application/xml', 'text/xml'];
+    private const array MIME_HTML  = ['text/html', 'sitemap/html'];
     private const string MIME_JSON = 'application/json';
     private const string MIME_CSV  = 'text/csv';
 
@@ -257,8 +256,8 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
      */
     private function formatResponseBody(object $response): string
     {
-       $code = $response->getStatusCode() ;
-       $body = (string)($response->getBody());
+        $code = $response->getStatusCode() ;
+        $body = (string)($response->getBody());
 
         return "Response:<br>{$code}<br>"
             . nl2br(htmlspecialchars($body))
@@ -673,7 +672,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     protected function cleanupSynch(): void
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->delete($db->quoteName('#__blc_synch'))
             ->where($db->quoteName('plugin_name') . ' = :containerPlugin')
             ->where($db->quoteName('last_synch') . ' < ' . $db->quote($this->synchStillValidDate->toSql()))

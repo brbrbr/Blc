@@ -82,7 +82,7 @@ class BlcCheckerFieldTest extends UnitTestCase
     private function getFieldsByType(string $type)
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from('#__fields AS a');
         $query->select($db->quoteName(['a.id', 'a.context', 'a.title', 'a.type', 'a.fieldparams']));
         $query->join('LEFT', '#__fields_values AS g', 'g.field_id = a.id');

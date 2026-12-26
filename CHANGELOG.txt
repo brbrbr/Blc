@@ -20,6 +20,10 @@
  * L Language
  * N Note
  */
+26.62.8807
+ # resolved deprications
+ ^ array_any
+ # Code style
  26.54.8797
   ^ shows key(s) if present in the log in the link details page.
   + created checker for google safe browsing

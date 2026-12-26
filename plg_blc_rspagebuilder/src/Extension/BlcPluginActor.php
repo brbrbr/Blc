@@ -169,7 +169,7 @@ class BlcPluginActor extends CMSPlugin implements SubscriberInterface, BlcExtrac
     {
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName("a.{$this->primary}", 'id'))
             ->from('`#__rspagebuilder` `a`');
 

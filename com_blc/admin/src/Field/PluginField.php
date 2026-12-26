@@ -55,7 +55,7 @@ class PluginField extends FilterField
     {
 
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query =  $db->getQuery(true);
+        $query =  $db->createQuery();
 
 
         $query->from($db->quoteName('#__blc_links', 'a'))

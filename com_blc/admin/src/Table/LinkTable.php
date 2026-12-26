@@ -175,7 +175,7 @@ class LinkTable extends BlcTable implements \Stringable
             return;
         }
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quotename([
             'log',
             'data',
@@ -208,7 +208,7 @@ class LinkTable extends BlcTable implements \Stringable
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query
             ->select($db->quotename('id'))
             ->from($db->quotename('#__blc_links_storage'))

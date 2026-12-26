@@ -25,18 +25,14 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
-
-return new class() implements
+return new class () implements
     ServiceProviderInterface {
-
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-
-            new class() implements
+            new class () implements
                 InstallerScriptInterface {
-
                 private readonly CMSApplicationInterface $app;
                 private readonly DatabaseInterface $db;
                 /**
@@ -60,7 +56,7 @@ return new class() implements
                  * @var    string
                  * @since  26.54.8799
                  */
-                private $minimumBlcVersion = '26.62.8797';
+                private $minimumBlcVersion                  = '26.62.8797';
                 private string $minimumHikaComponentVersion = '5.1';
 
                 public function __construct()
@@ -74,7 +70,7 @@ return new class() implements
 
                 public function install(InstallerAdapter $adapter): bool
                 {
-                    $query = $this->db->getquery(true);
+                    $query = $this->db->createQuery();
                     $query->update($this->db->quoteName('#__extensions'))
                         ->set($this->db->quoteName('enabled') . ' = 1')
                         ->where($this->db->quoteName('type') . ' = ' . $this->db->quote('plugin'))
@@ -122,7 +118,7 @@ return new class() implements
                         return false;
                     }
 
-                 
+
 
                     // Check for the minimum PHP version before continuing
                     if (version_compare(PHP_VERSION, $this->minimumPHPVersion, '<')) {
@@ -208,7 +204,7 @@ return new class() implements
 
                 private function checkExtension(string $name): bool | string
                 {
-                    $query = $this->db->getQuery(true);
+                    $query = $this->db->createQuery();
                     $query->select($this->db->quoteName('manifest_cache'))
                         ->where($this->db->quoteName('element') . ' = :name')
                         ->bind(':name', $name)

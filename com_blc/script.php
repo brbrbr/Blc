@@ -87,7 +87,7 @@ return new class () implements
                         $params->live_site = Uri::root();
                     }
 
-                    $query         = $this->db->getQuery(true);
+                    $query         = $this->db->createQuery();
                     $query->update($this->db->quoteName('#__extensions'))
                         ->where($this->db->quoteName('element') . ' = ' . $this->db->quote("com_blc"))
                         ->where($this->db->quoteName('type') . ' = ' . $this->db->quote("component"))
@@ -109,7 +109,7 @@ return new class () implements
 
                 private function disable(): void
                 {
-                    $query         = $this->db->getQuery(true);
+                    $query         = $this->db->createQuery();
                     $query->update($this->db->quoteName('#__extensions'))
                         ->set($this->db->quoteName('enabled') . ' = 0')
                         ->where(
@@ -117,7 +117,7 @@ return new class () implements
                         );
                     $this->db->setQuery($query)->execute();
 
-                    $query         = $this->db->getQuery(true);
+                    $query         = $this->db->createQuery();
                     $query->update($this->db->quoteName('#__extensions'))
                         ->set($this->db->quoteName('enabled') . ' = 0')
                         ->where(
@@ -126,7 +126,7 @@ return new class () implements
                         ->whereIn('element', ["blclogin", "blc"], ParameterType::STRING);
                     $this->db->setQuery($query)->execute();
 
-                    $query         = $this->db->getQuery(true);
+                    $query         = $this->db->createQuery();
                     $query->update($this->db->quoteName('#__extensions'))
                         ->set($this->db->quoteName('enabled') . ' = 0')
                         ->where(
@@ -134,7 +134,7 @@ return new class () implements
                         );
                     $this->db->setQuery($query)->execute();
 
-                    $query         = $this->db->getQuery(true);
+                    $query         = $this->db->createQuery();
                     $query->update($this->db->quoteName('#__modules'))
                         ->set($this->db->quoteName('published') . ' = 0')
                         ->where(

@@ -60,7 +60,7 @@ class BlcMutexTest extends UnitTestCase
         $lock = $mutex->acquire($this->lockName, 0, BlcMutex::LOCK_SERVER);
         $this->assertTrue($lock);
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select('IS_USED_LOCK (:name)')
             ->bind(':name', $this->lockName, ParameterType::STRING);
 
@@ -77,7 +77,7 @@ class BlcMutexTest extends UnitTestCase
         $lock  = $mutex->release($this->lockName);
         $this->assertTrue($lock);
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select('IS_USED_LOCK (:name)')
             ->bind(':name', $this->lockName, ParameterType::STRING);
 

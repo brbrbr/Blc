@@ -26,12 +26,12 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 
-return new class() implements ServiceProviderInterface {
+return new class () implements ServiceProviderInterface {
     public function register(Container $container)
     {
         $container->set(
             InstallerScriptInterface::class,
-            new class() implements InstallerScriptInterface {
+            new class () implements InstallerScriptInterface {
                 /**
                  * Minimum  Joomla version to check
                  *
@@ -70,7 +70,7 @@ return new class() implements ServiceProviderInterface {
                     $this->db  = Factory::getContainer()->get(DatabaseInterface::class);
                 }
 
-                 public function preflight(string $type, InstallerAdapter $adapter): bool
+                public function preflight(string $type, InstallerAdapter $adapter): bool
                 {
                     if ($type == 'uninstall') {
                         return true;

@@ -201,7 +201,7 @@ trait BlcExtractTrait
     {
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->delete($db->quoteName('#__blc_synch'))
             ->where($db->quoteName('plugin_name') . ' = :containerPlugin')
             ->bind(':containerPlugin', $this->_name, ParameterType::STRING);
@@ -316,7 +316,7 @@ trait BlcExtractTrait
     protected function getUnsynchedQuery(DatabaseQuery $query)
     {
         $db    = $this->getDatabase();
-        $main  = $db->getQuery(true);
+        $main  = $db->createQuery();
         $main->select('*')
             ->from($db->quoteName('#__blc_synch', 's'))
             ->where($db->quoteName('s.container_id') . ' = ' . $db->quoteName("a.{$this->primary}"))     //@phpstan-ignore property.notFound
@@ -369,7 +369,7 @@ trait BlcExtractTrait
     protected function purgeInstances(int $synchId) //BY sync ID
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->delete($db->quoteName('#__blc_instances'))
             ->where($db->quoteName('synch_id') . ' = :synchId')
             ->bind(':synchId', $synchId, ParameterType::INTEGER);
@@ -384,7 +384,7 @@ trait BlcExtractTrait
     protected function purgeContainer(int $containerID): void
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->delete($db->quoteName('#__blc_synch'))
             ->where($db->quoteName('plugin_name') . ' = :containerPlugin')
             ->bind(':containerPlugin', $this->_name, ParameterType::STRING)

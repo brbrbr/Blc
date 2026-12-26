@@ -82,7 +82,7 @@ class SpecialField extends FilterField
     {
 
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query =  $db->getQuery(true);
+        $query =  $db->createQuery();
         $query->from($db->quoteName('#__blc_links', 'a'))
             ->select('SUM(CASE WHEN ' . $db->quoteName('broken') . ' = ' . HTTPCODES::BLC_BROKEN_TIMEOUT . ' then 1 else 0 end) AS ' .  $db->quoteName('timeout'))
             ->select('SUM(CASE WHEN ' . $db->quoteName('broken') . ' = ' . HTTPCODES::BLC_BROKEN_TRUE . ' then 1 else 0 end) AS ' .  $db->quoteName('broken'))

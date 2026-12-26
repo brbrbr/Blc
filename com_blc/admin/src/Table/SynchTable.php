@@ -17,7 +17,7 @@ namespace Blc\Component\Blc\Administrator\Table;
 
 use Blc\Component\Blc\Administrator\Blc\BlcTable;
 use Joomla\CMS\Factory;
-use Joomla\Database\DatabaseDriver;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
 
 class SynchTable extends BlcTable
@@ -56,7 +56,7 @@ class SynchTable extends BlcTable
     protected $_tbl_keys             = ['id'];
 
 
-    public function __construct(DatabaseDriver $db, ?DispatcherInterface $dispatcher = null)
+    public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         $this->typeAlias = 'com_blc.synch';
         parent::__construct('#__blc_synch', ['id', 'plugin_name', 'container_id'], $db, $dispatcher);

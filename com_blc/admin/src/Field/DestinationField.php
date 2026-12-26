@@ -59,7 +59,7 @@ class DestinationField extends FilterField
     {
 
         $db                     = Factory::getContainer()->get(DatabaseInterface::class);
-        $query                  =  $db->getQuery(true);
+        $query                  =  $db->createQuery();
         $internal_urlNameQuoted = $db->quoteName('internal_url');
         $query->from($db->quoteName('#__blc_links', 'a'))
             ->select("SUM(CASE WHEN $internal_urlNameQuoted = ''  then 1 else 0 end) AS " . $db->quoteName('external'))

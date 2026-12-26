@@ -135,7 +135,7 @@ class BlcCheckerField extends BlcModule implements BlcCheckerInterface
     private function getFieldParamsBy(int $id)
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from('#__fields AS a');
         $query->select($db->quoteName(['a.fieldparams']));
 

@@ -243,8 +243,7 @@ class BlcCheckerHttpBase extends BlcModule
         } else {
             $languageAcceptString = $languageString;
         }
-        $this->acceptLanguage = trim((string) $languageAcceptString, ' -');
-        ;
+        $this->acceptLanguage = trim((string) $languageAcceptString, ' -');;
     }
 
     protected function getSignature(): array
@@ -509,11 +508,11 @@ class BlcCheckerHttpBase extends BlcModule
                 $this->addCookie($value);
 
                 break;
-                /**
-                 * this is a bit of a legacy mess
-                 * headers is used to replace all headers
-                 * addheaders is used to add one or more headers
-                 */
+            /**
+             * this is a bit of a legacy mess
+             * headers is used to replace all headers
+             * addheaders is used to add one or more headers
+             */
             case 'headers':
                 $this->addHeaders($value, true);
                 break;
@@ -690,13 +689,7 @@ class BlcCheckerHttpBase extends BlcModule
             return true;
         }
 
-        foreach (self::BLOCKED_IP_RANGES as $range) {
-            if ($this->ip_in_cidr($ip, $range)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::BLOCKED_IP_RANGES, fn($range) => $this->ip_in_cidr($ip, $range));
     }
 
     /**

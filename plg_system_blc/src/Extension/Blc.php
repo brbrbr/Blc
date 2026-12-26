@@ -202,7 +202,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
     private function quickPurgeSynch(string $plugin)
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->delete($db->quoteName('#__blc_synch'))
             ->where("{$db->quoteName('plugin_name')} = :plugin")
             ->bind(':plugin', $plugin);
@@ -1010,7 +1010,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         $app   = $this->getApplication();
         $input = $app->getInput();
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from($db->quoteName('#__blc_links', 'l'))
             ->select($db->quoteName(['http_code', 'id', 'url', 'final_url', 'broken', 'redirect_count']))
             ->where("EXISTS (SELECT * FROM {$db->quoteName('#__blc_instances', 'i')} WHERE {$db->quoteName('i.link_id')} = {$db->quoteName('l.id')})");
@@ -1339,7 +1339,7 @@ class Blc extends CMSPlugin implements Event\SubscriberInterface, DispatcherAwar
         $allBroken       = $input->get('all', false, 'BOOL');
         $reportContent   = [];
         $db              = $this->getDatabase();
-        $query           = $db->getQuery(true);
+        $query           = $db->createQuery();
         if ($allBroken || $report_broken) {
             $query->where("{$db->quoteName('broken')} = " . HTTPCODES::BLC_BROKEN_TRUE);
 

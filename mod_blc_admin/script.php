@@ -46,7 +46,7 @@ return new class () implements
                     //with a normal installation  joomla ads a blank module unpublished and with __modules_menu
                     //doesn't when it's a discover install. - for now let's ignore that.
 
-                    $query = $this->db->getQuery(true);
+                    $query = $this->db->createQuery();
                     //in general there should be a module added
                     $query->from($this->db->quoteName('#__modules'))
                         ->select('id')

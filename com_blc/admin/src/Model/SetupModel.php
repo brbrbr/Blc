@@ -280,9 +280,9 @@ class SetupModel extends BaseDatabaseModel
 
         if (!isset($this->results[__METHOD__])) {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
 
-            $subQuery   = $db->getQuery(true);
+            $subQuery   = $db->createQuery();
             $subSelects = $db->quoteName([
                 'link_id',
                 'plugin_name',
@@ -302,7 +302,7 @@ class SetupModel extends BaseDatabaseModel
             $db->setQuery($query);
             $checkedCount = $db->loadAssocList('plugin');
 
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $query->from($db->quoteName('#__blc_links', 'l'))
                 ->join('INNER', $db->quoteName('#__blc_instances', 'i'), "{$db->quoteName('i.link_id')}  =  {$db->quoteName('l.id')}")
                 ->join('INNER', $db->quoteName('#__blc_synch', 's'), "{$db->quoteName('i.synch_id')}  =  {$db->quoteName('s.id')}")
@@ -324,7 +324,7 @@ class SetupModel extends BaseDatabaseModel
     {
         if (!isset($this->results[__METHOD__])) {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $query->select("count(*) as {$db->quoteName('links')}")
                 ->from($db->quoteName('#__blc_links', 'l'))
                 ->where("EXISTS (SELECT * FROM {$db->quoteName('#__blc_instances', 'i')} WHERE {$db->quoteName('i.link_id')} = {$db->quoteName('l.id')})");
@@ -359,7 +359,7 @@ class SetupModel extends BaseDatabaseModel
         }
         return "Not yet for $event";
     }
-    public static function cronEstimate(string $type, int $count, int $batch, int $interval, string $cmd)
+    public static function cronEstimate(string $type, int $count, int $batch, int|float $interval, string $cmd)
     {
 
         if ($count == 0) {

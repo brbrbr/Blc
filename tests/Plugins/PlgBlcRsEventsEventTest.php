@@ -59,7 +59,7 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
 
         //new PlgBlcModcustomTest();
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select('*')
             ->from('`#__rseventspro_events`')
             ->where('`URL` != ""')
@@ -82,7 +82,7 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
         //new PlgBlcModcustomTest();
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->select($db->quoteName('id'))
             ->select($db->quoteName('property'))
@@ -224,7 +224,7 @@ class PlgBlcRsEventsEventTest extends UnitTestCase
     protected function setTranslationEnabled(int $value)
     {
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->set($db->quoteName('value') . '= :value')
             ->bind(':value', $value)
             ->where($db->quoteName('name') . '= ' . $db->quote('multilanguage'))

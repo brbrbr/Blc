@@ -285,7 +285,7 @@ class BlcParseControllerTest extends UnitTestCase
 
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->delete($db->quoteName('#__blc_instances'))
             ->where($db->quoteName('synch_id') . ' = :id')
             ->bind(':id', $synchItem->id, ParameterType::INTEGER);
@@ -311,7 +311,7 @@ class BlcParseControllerTest extends UnitTestCase
         $linkItem = $this->loadLinkItem($this->testImage, false);
         $this->assertNotEquals(0, $linkItem->id);
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from($db->quoteName('#__blc_instances'))
             ->select('count(*)')
             ->where($db->quoteName('synch_id') . ' = :id')
@@ -324,7 +324,7 @@ class BlcParseControllerTest extends UnitTestCase
 
         //database table contraint test.
         //instance table should be  empty after deleting links
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from($db->quoteName('#__blc_instances'))
             ->select('count(*)')
             ->where($db->quoteName('synch_id') . ' = :id')
@@ -337,7 +337,7 @@ class BlcParseControllerTest extends UnitTestCase
         //database table contraint test.
         //instance table should be  empty after deleting synch
         $BlcParseController->extractAndStoreLinks($this->testData, $meta, true);
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from($db->quoteName('#__blc_instances'))
             ->select('count(*)')
             ->where($db->quoteName('synch_id') . ' = :id')
@@ -346,14 +346,14 @@ class BlcParseControllerTest extends UnitTestCase
         $result = $db->setQuery($query)->loadResult();
         $this->assertSame(3, $result);
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->delete($db->quoteName('#__blc_synch'))
             ->where($db->quoteName('id') . ' = :id')
             ->bind(':id', $synchItem->id, ParameterType::INTEGER);
 
         $db->setQuery($query)->execute();
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from($db->quoteName('#__blc_instances'))
             ->select('count(*)')
             ->where($db->quoteName('synch_id') . ' = :id')

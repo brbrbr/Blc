@@ -100,6 +100,7 @@ abstract class UnitTestCase extends TestCase
 
     public function setup(): void
     {
+
         $this->initApplication();
     }
     /**
@@ -143,7 +144,7 @@ abstract class UnitTestCase extends TestCase
     protected function getFieldValues(string $context = '')
     {
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from($db->quoteName('#__fields'))
             ->where($db->quoteName('state') .  ' = 1 ')
             ->select($db->quoteName(['id', 'context', 'type', 'title', 'item_id']))
@@ -157,7 +158,7 @@ abstract class UnitTestCase extends TestCase
         $db->setQuery($query);
         $rows = $db->loadObjectList();
         foreach ($rows as &$row) {
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $query->from($db->quoteName('#__fields_values'))
                 ->select($db->quoteName('value'))
                 ->where($db->quoteName('field_id') . ' = :field_id')->bind(':field_id', $row->id)
@@ -176,6 +177,7 @@ abstract class UnitTestCase extends TestCase
     protected function initApplication(string $client = 'administrator'): void
     {
 
+
         if ($this->app instanceof Application) {
             return;
         }
@@ -185,6 +187,9 @@ abstract class UnitTestCase extends TestCase
         $_SERVER['REQUEST_URI'] = '/';
 
         $this->container = Factory::getContainer();
+        // no real user or browser. need to set langauge
+        $this->container->get('config')->set('language', 'nl-NL');
+
         $this->container->alias('session', 'session.cli')
             ->alias('JSession', 'session.cli')
             ->alias(\Joomla\CMS\Session\Session::class, 'session.cli')
@@ -197,8 +202,20 @@ abstract class UnitTestCase extends TestCase
         }
         $lang       = $this->container->get(LanguageFactoryInterface::class)->createLanguage($this->app->get('language'), $this->app->get('debug_lang'));
 
+        //In MenuRules the language propery is use. If this is null i throws a deprication warning
+        $lang      = $this->app->getLanguage();
+
+
+        //  $reflection = new \ReflectionMethod(SiteApplication::class, 'get');
+        // echo 'File: ' . $reflection->getFileName() . PHP_EOL;
+        // echo 'Line: ' . $reflection->getStartLine() . PHP_EOL;
+
+
+
         // Load the language to the API
         $this->app->loadLanguage($lang);
+
+
         $lang      = $this->app->getLanguage();
         $lang->load('com_blc', JPATH_ADMINISTRATOR);
 
@@ -641,19 +658,19 @@ abstract class UnitTestCase extends TestCase
 
     protected function getSomeSynch()
     {
-        $query = $this->db->getQuery(true);
+        $query = $this->db->createQuery();
         $query->select('`id`')
             ->from('`#__blc_synch` `s`');
 
         $synchId = $this->db->setquery($query)->loadResult();
-        $this->assertNotNull($synchId, 'No linkId found to test:' . $query->dump());
+        $this->assertNotNull($synchId, 'No linkId found to test' . __METHOD__);
 
         $synchItem = new synchTable($this->getDatabase(), $this->getDispatcher());
         $synchItem->load([
             'id' => $synchId,
 
         ]);
-        $this->assertNotNull($synchItem, 'No linkItem found to test:' . $query->dump());
+        $this->assertNotNull($synchItem, 'No linkItem found to test:' . __METHOD__);
 
         return $synchItem;
     }
@@ -728,7 +745,7 @@ abstract class UnitTestCase extends TestCase
     protected function getSomeLinkQuery(string $parser = 'href', string $plugin = 'content', array $fields = ['fulltext', 'introtext'], $destination = '', ?string $linkPattern = null, int $container_id = 0)
     {
         $linkPattern ??= $this->getlinkPattern($parser);
-        $query = $this->db->getQuery(true);
+        $query = $this->db->createQuery();
         $query->select($this->db->quoteName('l.id', 'link_id'))
             ->select($this->db->quoteName('s.container_id', 'container_id'))
             ->select($this->db->quoteName('i.field', 'field'))
@@ -818,7 +835,7 @@ abstract class UnitTestCase extends TestCase
 
     public function assertAltString(string $altText, int $linkId = 0, bool $exists = true)
     {
-        $query = $this->db->getQuery(true);
+        $query = $this->db->createQuery();
         $query
             ->select('count(*) as `count`')
             ->from('`#__blc_instances` `i`')
@@ -986,7 +1003,7 @@ abstract class UnitTestCase extends TestCase
         $synch      = $model->getSynch($linkItem->id, plugin: $plugin);
         $this->assertNotEmpty($synch);
         $unique     = uniqid();
-        $code       =random_int(200, 999);
+        $code       = random_int(200, 999);
 
         $newUrl            = "https://phpunit-replaced.$code.invalid/replaced-$unique";
         $row               = end($synch);
@@ -1355,7 +1372,7 @@ abstract class UnitTestCase extends TestCase
 
         //we need an random item but it must be a random one for onContentChangeState
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName($primaryKey))
             ->from($tableName)
             ->setLimit(1);

@@ -37,8 +37,14 @@ class DisplayControllerTest extends UnitTestCase
 {
     protected function bootController()
     {
+
         $mvcFactory = $this->getApplication()->bootComponent('com_blc')->getMVCFactory();
         $controller = new DisplayController(factory: $mvcFactory, app: $this->getApplication());
+
+
+
+
+
         return $controller;
     }
 
@@ -73,6 +79,7 @@ class DisplayControllerTest extends UnitTestCase
         $controller = $this->bootController();
         ob_start();
         $controller->display();
+
         $result =   ob_get_clean();
         $this->assertStringContainsString('<form', $result);
     }

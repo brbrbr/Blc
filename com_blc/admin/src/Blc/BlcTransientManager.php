@@ -38,7 +38,7 @@ class BlcTransientManager extends BlcModule
     public function get($key, $asArray = false)
     {
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $id    = $this->hashKey($key);
         $query = $this->getBaseQuery($id);
         $query->select($db->quoteName('data'))
@@ -59,7 +59,7 @@ class BlcTransientManager extends BlcModule
     public function delete($key)
     {
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $id    = $this->hashKey($key);
 
         $query = $this->getBaseQuery($id, true);
@@ -69,7 +69,7 @@ class BlcTransientManager extends BlcModule
     public function clear($expired = true)
     {
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->delete($db->quoteName('#__blc_synch'))
             ->where($db->quoteName('plugin_name') . ' = :containerPlugin')
@@ -128,7 +128,7 @@ class BlcTransientManager extends BlcModule
     {
 
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query
 
             ->where($db->quoteName('plugin_name') . ' = :containerPlugin')

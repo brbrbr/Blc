@@ -345,7 +345,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     {
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName("a.{$this->primary}", 'id'))
             ->from($db->quoteName('#__content', 'a'))
             ->join('LEFT', $db->quoteName('#__categories', 'c'), "{$db->quoteName('c.id')} = {$db->quoteName('a.catid')}");
@@ -416,7 +416,7 @@ final class BlcPluginActor extends CMSPlugin implements SubscriberInterface, Blc
     {
         //caching? Maybe.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName("a.catid", 'catid'))
             ->select($db->quoteName("a.alias", 'alias'))
             ->select($db->quoteName("c.alias", 'calias'))

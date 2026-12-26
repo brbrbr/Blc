@@ -188,7 +188,7 @@ class ContentChecker extends BlcModule implements BlcCheckerInterface
     {
         //caching? Maybe.
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->select($db->quoteName("a.catid", 'catid'))
             ->select($db->quoteName("a.alias", 'alias'))
             ->select($db->quoteName("c.alias", 'calias'))

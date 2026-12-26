@@ -168,7 +168,7 @@ class LinksModel extends ListModel
         $redirect = Route::_('index.php?option=com_blc&view=setup');
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $query->from($db->quoteName('#__blc_links', 'a'))
             ->select('count(*) ' . $db->quoteName('c'));
@@ -176,7 +176,7 @@ class LinksModel extends ListModel
 
         $unCheckCount = $this->getToCheck(true);
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         //check op _transient wellicht later inbouwen. Lijkt niet nodig aangezien alles leeg gaat bij een reset
         $query->from($db->quoteName('#__blc_synch', 'a'))
             //   ->select('count(DISTINCT ' . $db->quoteName('container_id') . ',' . $db->quoteName('plugin_name') . ') as ' . $db->quoteName('c'))
@@ -264,14 +264,14 @@ class LinksModel extends ListModel
          * as it would when removing the ->where('`parked` = ' . HTTPCODES::BLC_PARKED_UNCHECKED) in the second query
          */
         if ($reset) {
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $this->addInstanceToQuery($query);
             $query->update($db->quoteName('#__blc_links', 'a'))
                 ->set($db->quoteName('parked') . ' = ' . HTTPCODES::BLC_PARKED_UNCHECKED);
             $db->setQuery($query)->execute();
         }
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->update($db->quoteName('#__blc_links', 'a'));
         $this->addInstanceToQuery($query);
         $query->leftJoin($db->quoteName('#__blc_links_storage', 'ls'), $db->quoteName('ls.link_id') . ' = ' . $db->quoteName('a.id'))
@@ -308,7 +308,7 @@ class LinksModel extends ListModel
             'internal'  => $db->quoteName('internal_url') . ' != ' . $db->quote('') . ' AND  ' .  $db->quoteName('internal_url') . ' != ' . $db->quoteName('url'), //COM_BLC_OPTION_WITH_INTERNAL_MISMATCH
             'tocheck'   => $db->quoteName('being_checked') . ' = ' . HTTPCODES::BLC_CHECKSTATE_TOCHECK, //COM_BLC_OPTION_WITH_TIMEOUT
             'parked'    => $db->quoteName('parked') . ' = ' . HTTPCODES::BLC_PARKED_PARKED, //COM_BLC_OPTION_WITH_TIMEOUT
-            'empty-alt' => \call_user_func(fn () => 'EXISTS (' . $db->getQuery(true)->select('*')
+            'empty-alt' => \call_user_func(fn () => 'EXISTS (' . $db->createQuery()->select('*')
                 ->from($db->quoteName('#__blc_instances', 'x'))
                 ->where($db->quoteName('a.id') . ' = ' . $db->quoteName('x.link_id'))
                 ->where($db->quoteName('x.link_text') . ' = ' . $db->quote(PARSE_STRINGS::BLC_EMPTY_ALT))->__toString() . ')'),
@@ -359,7 +359,7 @@ class LinksModel extends ListModel
         if (stripos((string) $search, 'anchor:') === 0) {
             $db    = $this->getDatabase();
 
-            $instanceQuery = $db->getQuery(true);
+            $instanceQuery = $db->createQuery();
             // Select the required fields from the table.
 
             $instanceQuery->select('*')
@@ -488,7 +488,7 @@ class LinksModel extends ListModel
         // Create a new query object.
         $db    = $this->getDatabase();
 
-        $instanceQuery = $db->getQuery(true);
+        $instanceQuery = $db->createQuery();
         // Select the required fields from the table.
 
         $instanceQuery->select('*')
@@ -521,7 +521,7 @@ class LinksModel extends ListModel
         // Create a new query object.
         $db    = $this->getDatabase();
 
-        $instanceQuery = $db->getQuery(true);
+        $instanceQuery = $db->createQuery();
         // Select the required fields from the table.
 
         $instanceQuery->select('*')
@@ -552,7 +552,7 @@ class LinksModel extends ListModel
         //  $query->leftJoin($db->quoteName('#__blc_instances', 'i'), $db->quoteName('i.link_id') . ' = ' . $db->quoteName('a.id'));
         //  return;
 
-        $instanceQuery = $db->getQuery(true);
+        $instanceQuery = $db->createQuery();
         // Select the required fields from the table.
 
         $instanceQuery->select('*')
@@ -576,7 +576,7 @@ class LinksModel extends ListModel
         // Create a new query object.
         $db    = $this->getDatabase();
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
 
 
@@ -846,7 +846,7 @@ class LinksModel extends ListModel
     {
         $now            = Factory::getDate()->toSql();
         $db             = $this->getDatabase();
-        $query          = $db->getQuery(); // current query
+        $query          = $db->getQuery(); // reuse the current query so no createQuery here
         $checkThreshold = BlcHelper::intervalTohours(
             (int)$this->componentConfig->get('check_threshold', 168),
             $this->componentConfig->get('check_thresholdUnit', 'hours')
@@ -892,7 +892,7 @@ class LinksModel extends ListModel
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
 
         $now = Factory::getDate('now - 1 minute')->toSql();
 
@@ -902,7 +902,7 @@ class LinksModel extends ListModel
             ->where($db->quoteName('last_check_attempt') . ' < ' . $db->quote($now));
         $db->setQuery($query)->execute();
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->update($db->quoteName('#__blc_links'))
             ->set($db->quoteName('being_checked') . ' =  ' . HTTPCODES::BLC_CHECKSTATE_TOCHECK)
             ->where($db->quoteName('being_checked') . '  = ' . HTTPCODES::BLC_CHECKSTATE_CHECKED)
@@ -930,7 +930,7 @@ class LinksModel extends ListModel
 
         $this->setToCheck($count); // if a can't is requested force redo the setToCheck
 
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->from($db->quoteName('#__blc_links', 'l'))
             ->where($db->quoteName('l.being_checked') . '  = ' . HTTPCODES::BLC_CHECKSTATE_TOCHECK)
             ->where($db->quoteName('working') . ' != ' . HTTPCODES::BLC_WORKING_IGNORE)
@@ -976,7 +976,7 @@ class LinksModel extends ListModel
         }
 
         $db    = $this->getDatabase();
-        $query = $db->getQuery(true);
+        $query = $db->createQuery();
         $query->update($db->quoteName('#__blc_links'))
             ->set($db->quoteName($column) . ' = ' . $db->quote($value))
             ->whereIn('id', $pks, ParameterType::INTEGER);

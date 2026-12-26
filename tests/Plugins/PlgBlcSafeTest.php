@@ -12,12 +12,9 @@ declare(strict_types=1);
 
 namespace Blc\Tests\Plugins;
 
-
 use Blc\Component\Blc\Administrator\Interface\BlcCheckerInterface as HTTP_CODES;
 use Blc\Plugin\Blc\Safe\Extension\BlcPluginActor;
 use Blc\Tests\UnitTestCase;
-use Joomla\CMS\Component\ComponentHelper;
-
 use PHPUnit\Framework\Attributes;
 
 /**
@@ -39,7 +36,7 @@ class PlgBlcSafeTest extends UnitTestCase
 
 
     /**
-     *  @since 26.54.8781 
+     *  @since 26.54.8781
      */
 
     public function setUp(): void
@@ -49,14 +46,14 @@ class PlgBlcSafeTest extends UnitTestCase
     }
 
     /**
-     *  @since 26.54.8781 
+     *  @since 26.54.8781
      */
     public function testBootPluginService()
     {
         parent::testBootPluginService();
     }
     /**
-     *  @since 26.54.8781 
+     *  @since 26.54.8781
      */
     public function testCanBoot()
     {
@@ -64,7 +61,7 @@ class PlgBlcSafeTest extends UnitTestCase
     }
 
     /**
-     *  @since 26.54.8781 
+     *  @since 26.54.8781
      */
     public function testcanNotCheckLink()
     {
@@ -80,15 +77,15 @@ class PlgBlcSafeTest extends UnitTestCase
         $canCheck =  $checker->canCheckLink($linkItem);
         $this->assertSame($canCheck, HTTP_CODES::BLC_CHECK_FALSE);
 
-        $url      = 'https://example.com';
-        $linkItem = $this->loadLinkItem($url);
+        $url              = 'https://example.com';
+        $linkItem         = $this->loadLinkItem($url);
         $linkItem->broken = HTTP_CODES::BLC_BROKEN_TRUE;
-        $canCheck =  $checker->canCheckLink($linkItem);
+        $canCheck         =  $checker->canCheckLink($linkItem);
 
         $this->assertSame($canCheck, HTTP_CODES::BLC_CHECK_FALSE);
     }
     /**
-     *  @since 26.54.8781 
+     *  @since 26.54.8781
      */
     public function testcanCheckLink()
     {
@@ -100,7 +97,7 @@ class PlgBlcSafeTest extends UnitTestCase
         $this->assertSame($canCheck, HTTP_CODES::BLC_CHECK_TRUE);
     }
     /**
-     *  @since 26.54.8781 
+     *  @since 26.54.8781
      */
     public function testCheckLink()
     {
@@ -114,7 +111,7 @@ class PlgBlcSafeTest extends UnitTestCase
         $this->assertTrue($logEntry['safe']);
     }
     /**
-     *  @since 26.54.8781 
+     *  @since 26.54.8781
      */
     public function testThreadLink()
     {
@@ -139,7 +136,7 @@ class PlgBlcSafeTest extends UnitTestCase
         return $url;
     }
     /**
-     *  @since 26.54.8781 
+     *  @since 26.54.8781
      */
     #[Attributes\Depends('testThreadLink')]
     public function testThreadLinkCache(string $url)

@@ -401,7 +401,7 @@ class ExploreModel extends ArticlesModel
             $idsString = implode(',', $ids);
             $db        = $this->getDatabase();
 
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->from($db->quoteName('#__blc_synch', 's'))
                 ->join('INNER', $db->quoteName('#__blc_instances', 'i'), "{$db->quoteName('s.id')} = {$db->quoteName('i.synch_id')}")
                 ->join('LEFT', $db->quoteName('#__blc_links', 'l'), "{$db->quoteName('l.id')} = {$db->quoteName('i.link_id')}")
@@ -445,7 +445,7 @@ class ExploreModel extends ArticlesModel
                     array_column($links, 'toid')
                 )));
 
-                $query = $db->getQuery(true)
+                $query = $db->createQuery()
                     ->from($db->quoteName('#__content', 'a'))
                     ->select($db->quoteName(['id', 'title', 'catid', 'created_by']))
                     ->whereIn('id', $foundIds, ParameterType::INTEGER);

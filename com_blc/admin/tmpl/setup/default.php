@@ -28,7 +28,7 @@ $params = ComponentHelper::getParams('com_blc');
 
 ?>
 <div class="item_fields">
-    <?= $this->get('StatsHtml'); ?>
+    <?= $this->getModel()->getStatsHtml(); ?>
     <ul class="d-none list-group blcstatus Unable">
         <li class="list-group-item ">
             <span class="blcresponse long"><?= Text::_('COM_BLC_WAITING_LONG'); ?></span>
@@ -42,7 +42,7 @@ $params = ComponentHelper::getParams('com_blc');
 $mustToken      = $params->get('token', null);
 
 
-$totalLinks     = $this->get('CountLinks')['links'] ?? 0;
+$totalLinks     = $this->getModel()->getCountLinks()['links'] ?? 0;
 $checkThreshold = BlcHelper::intervalTohours(
     (int)$params->get('check_threshold', 168),
     $params->get('check_thresholdUnit', 'hours')

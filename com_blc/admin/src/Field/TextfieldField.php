@@ -50,7 +50,7 @@ class TextfieldField extends Listfield
     {
 
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $query =  $db->getQuery(true);
+        $query =  $db->createQuery();
 
 
         $query->from($db->quoteName('#__fields', 'a'))

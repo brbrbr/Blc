@@ -121,7 +121,7 @@ trait CustomFieldsTrait
 
         if ((int)($this->cfParams->purge_obsolete ?? 0) == 1) {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $query->delete($db->quoteName('#__fields_values'))
                 ->where($db->quoteName('item_id') . ' = :item_id')
                 ->bind(':item_id', $item_id)
@@ -258,7 +258,7 @@ trait CustomFieldsTrait
     {
         if ($this->fieldToType === null) {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true);
+            $query = $db->createQuery();
             $query->select($db->quoteName(['id', 'type', 'title']))
                 ->where($db->quoteName('context') . '= :context')
                 ->bind(':context', $this->fieldContext)
